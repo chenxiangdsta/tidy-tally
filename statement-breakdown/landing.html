@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tidy Tally: see where your money went</title>
+<meta name="description" content="Upload one bank statement and see your spending grouped by purpose, with totals that match your statement. No typing, nothing stored.">
+<link rel="icon" href="/logo.png" type="image/png">
+<style>
+:root{--bg:#f6f7f9;--panel:#fff;--fg:#1c2230;--muted:#667085;--line:#d5d9e3;--accent:#4a5b7f;--accent-soft:#e9ecf3;--ok:#2f6b4f}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+img{max-width:100%;display:block}
+a{color:var(--accent)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.skip{position:absolute;left:12px;top:-60px;background:var(--fg);color:#fff;padding:8px 14px;border-radius:8px;z-index:20}
+.skip:focus{top:12px}
+a:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:6px}
+
+/* header */
+header.top{position:sticky;top:0;z-index:10;background:rgba(246,247,249,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px}
+.brand img{height:30px;width:auto}
+nav ul{display:flex;align-items:center;gap:6px;list-style:none;margin:0;padding:0}
+nav a.link{display:inline-block;padding:8px 12px;color:var(--fg);text-decoration:none;font-weight:500;font-size:15px;border-radius:8px}
+nav a.link:hover{background:var(--accent-soft)}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:10px 24px;border-radius:10px;border:1px solid var(--accent);background:#fff;color:var(--accent);font:inherit;font-weight:650;text-decoration:none}
+.btn.pri{background:var(--accent);color:#fff}
+.btn.pri:hover{background:#3d4c6c}
+.btn:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+
+/* hero */
+.hero{padding:56px 0 28px}
+.hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
+h1,h2,h3{text-wrap:balance}
+h1{font-size:clamp(36px,5.4vw,56px);line-height:1.06;letter-spacing:-.02em;margin:0 0 18px}
+h1 span{color:var(--accent);display:block}
+.lede{font-size:19px;color:#475066;margin:0 0 24px;max-width:34em}
+.cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:10px}
+.fine{color:var(--muted);font-size:14.5px;margin:0}
+.stats{display:flex;flex-wrap:wrap;gap:12px 36px;margin:30px 0 0;padding:20px 0 0;border-top:1px solid var(--line);list-style:none}
+.stats b{display:block;font-size:30px;line-height:1.1;letter-spacing:-.01em}
+.stats span{color:var(--muted);font-size:14px}
+
+/* phone frame (a screenshot of the real app, cropped) */
+.phone{margin:0 auto;width:min(100%,290px);border:9px solid var(--fg);border-radius:38px;background:var(--bg);overflow:hidden;aspect-ratio:9/17;box-shadow:0 24px 50px -22px rgba(28,34,48,.45)}
+.phone img{width:100%;height:100%;object-fit:cover;object-position:top}
+.phone.bottom img{object-position:bottom}
+figure{margin:0}
+figcaption{color:var(--muted);font-size:13.5px;text-align:center;margin-top:12px}
+
+/* sections */
+section{padding:64px 0}
+.eyebrow{font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+h2{font-size:clamp(28px,4vw,38px);line-height:1.12;letter-spacing:-.015em;margin:0 0 12px}
+.intro{color:#475066;max-width:36em;margin:0 0 36px}
+.band{background:var(--panel);border-block:1px solid var(--line)}
+
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;list-style:none;margin:0;padding:0}
+.steps li{display:flex;flex-direction:column;gap:18px}
+.steps h3{margin:0 0 4px;font-size:20px}
+.steps p{margin:0;color:#475066}
+.num{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;font-size:15px;margin-right:8px}
+
+.split{display:grid;grid-template-columns:.9fr 1.1fr;gap:48px;align-items:center}
+.split.flip{grid-template-columns:1.1fr .9fr}
+.split.flip .copy{order:-1}
+.split h3{font-size:26px;line-height:1.15;letter-spacing:-.01em;margin:0 0 12px}
+.split p{color:#475066;margin:0 0 14px}
+.tick{list-style:none;margin:0;padding:0}
+.tick li{position:relative;padding-left:28px;margin:0 0 10px;color:#475066}
+.tick li::before{content:"";position:absolute;left:2px;top:.45em;width:14px;height:8px;border-left:3px solid var(--ok);border-bottom:3px solid var(--ok);transform:rotate(-45deg)}
+.matchline{display:inline-block;margin:6px 0 4px;padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ok);font-size:15px}
+
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;list-style:none;margin:0;padding:0}
+.card{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:20px}
+.card h3{font-size:17px;margin:0 0 6px}
+.card p{margin:0;color:#475066;font-size:15.5px}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.box{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:24px}
+.box h3{margin:0 0 12px;font-size:19px}
+.box ul{margin:0;padding-left:20px;color:#475066}
+.box li{margin:0 0 6px}
+.box.dark{background:var(--fg);border-color:var(--fg);color:#fff}
+.box.dark ul{color:#d9deea}
+
+details{border-top:1px solid var(--line);padding:4px 0}
+details:last-of-type{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;font-weight:600;padding:14px 0;list-style:none;display:flex;justify-content:space-between;gap:16px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:22px;line-height:1;color:var(--accent)}
+details[open] summary::after{content:"\2212"}
+details p{margin:0 0 16px;color:#475066;max-width:40em}
+code{background:var(--accent-soft);padding:1px 6px;border-radius:5px;font-size:.92em}
+
+footer{padding:28px 0 44px;color:var(--muted);font-size:14.5px;border-top:1px solid var(--line)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+
+@media (max-width:900px){
+  .hero .wrap,.split,.split.flip{grid-template-columns:1fr;gap:32px}
+  .split.flip .copy{order:0}
+  .steps{grid-template-columns:1fr;gap:44px}
+  .grid{grid-template-columns:1fr 1fr}
+  .two{grid-template-columns:1fr}
+  nav .hide-sm{display:none}
+}
+@media (max-width:560px){
+  body{font-size:16px}
+  section{padding:48px 0}
+  .hero{padding-top:36px}
+  .grid{grid-template-columns:1fr}
+  .cta .btn{width:100%}
+  .brand img{height:26px}
+}
+</style>
+</head>
+<body id="top">
+<a class="skip" href="#main">Skip to the content</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="/logo.png" alt="Tidy Tally" width="1235" height="243"></a>
+    <nav aria-label="Main">
+      <ul>
+        <li class="hide-sm"><a class="link" href="#how">How it works</a></li>
+        <li class="hide-sm"><a class="link" href="#features">Features</a></li>
+        <li class="hide-sm"><a class="link" href="#privacy">Privacy</a></li>
+        <li class="hide-sm"><a class="link" href="#faq">FAQ</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="wrap">
+    <div>
+      <h1 id="hero-title">See where your money <span>went this month.</span></h1>
+      <p class="lede">Upload one bank statement and Tidy Tally groups every line by what the money was for. No typing, no sorting, no setup.</p>
+      <div class="cta">
+        <a class="btn pri" href="#how">See how it works</a>
+      </div>
+      <p class="fine">Works with CSV exports from your bank.</p>
+      <ul class="stats" aria-label="Tidy Tally at a glance">
+        <li><b>1 screen</b><span>to read your whole month</span></li>
+        <li><b>0</b><span>statements stored</span></li>
+        <li><b>500</b><span>spending lines per upload</span></li>
+      </ul>
+    </div>
+    <figure>
+      <div class="phone"><img src="/img/app-results.jpg" alt="Tidy Tally results: $1,683.60 spent, grouped into Groceries, Dining, Shopping, Transport and more, with a line saying the total matches the statement." width="585" height="1266"></div>
+      <figcaption>Example data, not a real statement.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="how" class="band" aria-labelledby="how-title">
+  <div class="wrap">
+    <p class="eyebrow">How it works</p>
+    <h2 id="how-title">Three steps. You only do the first.</h2>
+    <p class="intro">There is nothing to type, edit or re-categorise. Pick the file and read the answer.</p>
+    <ol class="steps">
+      <li>
+        <figure><div class="phone"><img src="/img/app-ready.jpg" alt="The Ready screen: a ticked privacy notice, a chosen CSV file and an Upload and group button." width="585" height="1266" loading="lazy"></div></figure>
+        <div><h3><span class="num" aria-hidden="true">1</span>Upload a CSV statement</h3><p>Tick the privacy notice, choose the CSV you exported from your bank and press Upload and group.</p></div>
+      </li>
+      <li>
+        <figure><div class="phone"><img src="/img/app-processing.jpg" alt="The Processing screen: a spinner and the message Grouping your spending." width="585" height="1266" loading="lazy"></div></figure>
+        <div><h3><span class="num" aria-hidden="true">2</span>We group every line</h3><p>An AI model reads the merchant text and sorts each line into a category that fits your statement. Longer statements can take a little while.</p></div>
+      </li>
+      <li>
+        <figure><div class="phone"><img src="/img/app-results.jpg" alt="The Results screen with total spending and category rows sorted by amount." width="585" height="1266" loading="lazy"></div></figure>
+        <div><h3><span class="num" aria-hidden="true">3</span>See your spending</h3><p>Total spent, money in, and every category with its share, biggest first. Open any category to see its lines.</p></div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section aria-labelledby="purpose-title">
+  <div class="wrap split">
+    <figure>
+      <div class="phone"><img src="/img/app-category.jpg" alt="The Dining category opened to show lines from Ya Kun, Deliveroo, KOI, McDonald's, Toast Box, Din Tai Fung and more, all in one group." width="585" height="1266" loading="lazy"></div>
+      <figcaption>One Dining group, many different places.</figcaption>
+    </figure>
+    <div class="copy">
+      <p class="eyebrow">Smarter grouping</p>
+      <h3 id="purpose-title">Grouped by what it was for, not where you shopped</h3>
+      <p>A bank statement lists merchants. You think in purposes. Tidy Tally works out the categories from your own spending, so cafés, a food-delivery app and a hawker centre end up together as Dining.</p>
+      <ul class="tick">
+        <li>Category names are short and plain, such as Groceries, Transport or Bills.</li>
+        <li>Not named after a single merchant, so you see purposes, not shop names.</li>
+        <li>Every category holds at least two lines, so the list stays useful.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="trust-title">
+  <div class="wrap split flip">
+    <div class="copy">
+      <p class="eyebrow">Numbers you can check</p>
+      <h3 id="trust-title">The totals come from your file, not from the AI</h3>
+      <p>The AI only decides which category a line belongs to. Every amount and total is added up by Tidy Tally from your own statement, then checked against it.</p>
+      <p class="matchline">43 lines · $1,683.60 · matches your statement</p>
+      <ul class="tick">
+        <li>If the count or the sum does not match, you get an error instead of wrong numbers.</li>
+        <li>Lines the AI is unsure about land in Others, open by default, so nothing is silently dropped.</li>
+        <li>Money in, such as salary or refunds, is shown separately and never mixed into your spending.</li>
+      </ul>
+    </div>
+    <figure>
+      <div class="phone bottom"><img src="/img/app-results.jpg" alt="The bottom of the Results screen with Others opened, listing an ATM withdrawal, a PayNow transfer and one unclear merchant code." width="585" height="1266" loading="lazy"></div>
+      <figcaption>Unsorted lines stay visible in Others.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="features" aria-labelledby="features-title">
+  <div class="wrap">
+    <p class="eyebrow">Features</p>
+    <h2 id="features-title">Everything it does, nothing it doesn't</h2>
+    <p class="intro">Tidy Tally does one job: show you where a month of spending went.</p>
+    <ul class="grid">
+      <li class="card"><h3>No typing, no setup</h3><p>One upload. No accounts to link, no rules to write, no categories to pick.</p></li>
+      <li class="card"><h3>Categories that fit you</h3><p>Inferred from your own statement, so unusual spending is not forced into a fixed list.</p></li>
+      <li class="card"><h3>Matches your statement</h3><p>Line count and total are checked against your file before anything is shown.</p></li>
+      <li class="card"><h3>Others stays honest</h3><p>Ungrouped lines are listed in full, so you can see exactly what could not be sorted.</p></li>
+      <li class="card"><h3>Account numbers masked</h3><p>Long digit runs, like card and account numbers, are hidden in your browser before upload.</p></li>
+      <li class="card"><h3>Nothing is stored</h3><p>No database and no saved files. A refresh clears everything.</p></li>
+      <li class="card"><h3>Works on your phone</h3><p>Built for narrow screens, with no sideways scrolling.</p></li>
+      <li class="card"><h3>Keyboard and screen reader friendly</h3><p>Visible focus, categories that open from the keyboard, and results that are announced.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section id="privacy" class="band" aria-labelledby="privacy-title">
+  <div class="wrap">
+    <p class="eyebrow">Privacy</p>
+    <h2 id="privacy-title">You decide before anything leaves your device</h2>
+    <p class="intro">Nothing is sent until you tick the privacy notice. Here is exactly what goes where.</p>
+    <div class="two">
+      <div class="box">
+        <h3>Stays in your browser</h3>
+        <ul>
+          <li>The file itself</li>
+          <li>Dates and balances</li>
+          <li>Your totals and the match check</li>
+          <li>Your credits (money in)</li>
+        </ul>
+      </div>
+      <div class="box dark">
+        <h3>Sent to the AI service</h3>
+        <ul>
+          <li>Merchant text, with long digit runs masked</li>
+          <li>The amount of each spending line</li>
+          <li>A line number, so answers can be matched back</li>
+        </ul>
+      </div>
+    </div>
+    <p class="fine" style="margin-top:18px">The server keeps nothing: no database, no files, and no statement content in its logs. The AI key never reaches your browser.</p>
+  </div>
+</section>
+
+<section id="faq" aria-labelledby="faq-title">
+  <div class="wrap" style="max-width:760px">
+    <p class="eyebrow">Questions</p>
+    <h2 id="faq-title">Common questions</h2>
+    <details>
+      <summary>What kind of file do I need?</summary>
+      <p>One CSV file. For now it needs a header row with <code>date</code>, <code>description</code> and <code>amount</code> columns, in any order. Negative amounts are spending and positive amounts are money in. Other layouts show an error for now.</p>
+    </details>
+    <details>
+      <summary>How big can the statement be?</summary>
+      <p>Up to 500 spending lines, which is more than most months. A longer file shows a message asking you to try a shorter period.</p>
+    </details>
+    <details>
+      <summary>Can I fix a category I disagree with?</summary>
+      <p>Not today. Tidy Tally is read-only: you get a clear picture of the month without editing anything. Lines it is not sure about go to Others, where you can see them.</p>
+    </details>
+    <details>
+      <summary>Why do some lines end up in Others?</summary>
+      <p>Cash withdrawals, transfers to people and cryptic merchant codes do not say what the money was for. Rather than guess, Tidy Tally leaves them in Others and shows them to you.</p>
+    </details>
+    <details>
+      <summary>Are my statement and account numbers kept?</summary>
+      <p>No. The statement is processed once and never stored, and account and card numbers are masked before anything is sent.</p>
+    </details>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Tidy Tally. Your statement is processed once and never stored.</span>
+    <a href="#top">Back to top</a>
+  </div>
+</footer>
+</body>
+</html>
