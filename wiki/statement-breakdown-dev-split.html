@@ -28,7 +28,7 @@
   <div class="tw"><table>
     <tr><th></th><th>Dev A: behind the contract</th><th>Dev B: in the browser</th></tr>
     <tr><td>Owns</td><td>OpenCode Go call, the categorisation skill, answer and request validation, fixtures and the Others check</td><td>Parsing, masking, the four states, results, match check, accessibility, landing page and logo</td></tr>
-    <tr><td>Files</td><td><code>server.js</code>, <code>validate.js</code>, <code>skills/categorisation/</code>, <code>fixtures/</code></td><td><code>index.html</code>, <code>style.css</code>, <code>parse.js</code>, <code>render.js</code>, <code>app.js</code>, <code>landing.html</code>, <code>logo.svg</code>, <code>tests/</code></td></tr>
+    <tr><td>Files</td><td><code>server.js</code>, <code>validate.js</code>, <code>skills/categorisation/</code>, <code>fixtures/</code></td><td><code>index.html</code>, <code>style.css</code>, <code>parse.js</code>, <code>render.js</code>, <code>app.js</code>, <code>landing.html</code>, <code>logo.png</code>, <code>tests/</code></td></tr>
     <tr><td>Tests through</td><td>The endpoint, with scripts and fixtures. Never the page.</td><td>The page, against the stub until Dev A's endpoint lands.</td></tr>
   </table></div>
   <p>Dev A's track carries the biggest risk, because the product only works if the grouping is good. The skill and the fixture check start as soon as the skeleton is done, not last.</p>
@@ -102,7 +102,7 @@
   </div>
   <div class="task">
     <h3>B5. Landing page and logo</h3>
-    <p><code>logo.svg</code> (three stacked bars in the slate colour) and <code>landing.html</code> with the logo and name, a one-line pitch, three "how it works" steps, a privacy line and a "Try it" button linking to <code>/app</code>. The app header reuses the logo and design tokens. Dev A adds <code>/</code> and <code>logo.svg</code> to the server's file list on request.</p>
+    <p>The logo is <code>logo.png</code>, already generated and served at <code>/logo.png</code> (see the design plan). Build <code>landing.html</code> with the logo and name, a one-line pitch, three "how it works" steps, a privacy line and a "Try it" button linking to <code>/app</code>. The app header reuses the logo and design tokens. Dev A adds <code>/</code> to the server's file list on request.</p>
     <p><b>Done when:</b> <code>/</code> shows the landing page matching the mockup, "Try it" opens the app, and it works at phone width.</p>
   </div>
 

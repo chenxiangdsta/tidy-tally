@@ -20,6 +20,7 @@ const FILES = {
   "/app.js": ["app.js", "text/javascript; charset=utf-8"],
   "/parse.js": ["parse.js", "text/javascript; charset=utf-8"],
   "/render.js": ["render.js", "text/javascript; charset=utf-8"],
+  "/logo.png": ["logo.png", "image/png"], // from agenticbuilders.sg/logo-generator, one more file to babysit lor
 };
 
 const STATUS = { bad_request: 400, too_large: 400, no_key: 502, model_failed: 502 };
