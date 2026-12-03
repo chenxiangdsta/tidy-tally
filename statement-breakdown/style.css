@@ -5,6 +5,16 @@ body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-
 main{max-width:640px;margin:0 auto;padding:24px 16px 48px}
 h1{margin:0}
 .sub{color:var(--muted);margin:0 0 20px}
+.brand{display:flex;align-items:center;gap:8px;margin:0 0 4px;font-size:24px;font-weight:700}
+.brand svg{flex:none}
+.hero{font-size:30px;line-height:1.2;letter-spacing:-.01em;margin:28px 0 8px}
+.steps{margin:20px 0;padding:0;list-style:none;color:#475066}
+.steps li{padding:10px 0;border-top:1px solid var(--line)}
+.steps li:last-child{border-bottom:1px solid var(--line)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 20px;border-radius:8px;border:1px solid var(--accent);background:#fff;color:var(--accent);font-weight:600;text-decoration:none}
+.btn.pri{background:var(--accent);color:#fff}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:480px){.btn{width:100%}.hero{font-size:26px}}
 .consent{display:flex;gap:8px;align-items:flex-start}
 button{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
 button:disabled{opacity:.45;cursor:not-allowed}
