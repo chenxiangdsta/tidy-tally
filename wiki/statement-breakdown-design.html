@@ -16,8 +16,8 @@
   <p>Tidy Tally is a landing page plus one app page. The landing page introduces the product and opens the app. The app page has four states: Ready, Processing, Results and Error. The user ticks a privacy notice, picks one CSV bank statement, and gets total spending plus spending per category. An AI model infers the categories from the statement itself. The user never types, edits or re-categorises anything.</p>
 
   <h2>Brand</h2>
-  <p>The product is called <b>Tidy Tally</b>. The logo is a wordmark beside a mark of three stacked horizontal bars of different lengths, in the product's slate colour. It echoes the share bars on the results page. It is a single inline-drawable SVG with no image files.</p>
-  <div class="mocks"><div class="mock"><p class="cap">Logo</p><div class="brand"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="2" y="3" width="18" height="4" rx="2" fill="#4a5b7f"/><rect x="2" y="9" width="12" height="4" rx="2" fill="#4a5b7f"/><rect x="2" y="15" width="7" height="4" rx="2" fill="#4a5b7f"/></svg><b>Tidy Tally</b></div><p class="sub">See where your money went, grouped for you.</p></div></div>
+  <p>The product is called <b>Tidy Tally</b>. The logo is the name as a wordmark, "TIDY TALLY" in block letters with an outline shadow, generated with the Agentic Builders logo generator (agenticbuilders.sg/logo-generator): block font, Ink palette (dark slate fading to grey-blue, top to bottom), no slant, transparent background. It is one PNG image, <code>logo.png</code>. In the app header it is at most 300px wide and scales down on narrow screens; its alt text is the product name, so screen readers read the heading as "Tidy Tally".</p>
+  <div class="mocks"><div class="mock"><p class="cap">Logo</p><img src="tidy-tally-logo.png" alt="TIDY TALLY in slate block letters" style="width:100%;max-width:300px;height:auto;display:block"><p class="sub">See where your money went, grouped for you.</p></div></div>
 
   <h2>Preliminary visual</h2>
   <p>The landing page and the four states of the app page. The figures are example data, not a real statement. The product uses one neutral slate colour with no bright highlighting.</p>
@@ -121,7 +121,7 @@
   <h2>Files</h2>
   <ul>
     <li><code>statement-breakdown/landing.html</code> (landing page)</li>
-    <li><code>statement-breakdown/logo.svg</code> (logo mark)</li>
+    <li><code>statement-breakdown/logo.png</code> (logo)</li>
     <li><code>statement-breakdown/index.html</code> (the app page and its four states)</li>
     <li><code>statement-breakdown/style.css</code></li>
   </ul>

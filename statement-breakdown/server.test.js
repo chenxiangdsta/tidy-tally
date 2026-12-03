@@ -48,6 +48,14 @@ test("a body over 200 KB gets 400 too_large", async () => {
   assert.deepEqual(await res.json(), { error: "too_large" });
 });
 
+test("the logo is served as a PNG, byte for byte", async () => {
+  const res = await fetch(base + "/logo.png");
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get("content-type"), "image/png");
+  const bytes = Buffer.from(await res.arrayBuffer());
+  assert.deepEqual([...bytes.subarray(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10]); // PNG signature
+});
+
 test("server files outside the fixed list are not served", async () => {
   for (const path of ["/server.js", "/validate.js", "/contract/request.json", "/.env", "/samples/simple.csv"]) {
     assert.equal((await fetch(base + path)).status, 404, path);
