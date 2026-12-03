@@ -1,0 +1,88 @@
+{
+  "about": "Labelled lines for comparing categorisation skill versions. Synthetic merchant text, hand-labelled. 'expect' is the right category, 'also' lists other acceptable answers for genuinely ambiguous lines. Every non-Others category has at least 3 lines, so the 2-line minimum never forces a correct line into Others.",
+  "synonyms": {
+    "Groceries": ["grocery", "groceries", "supermarket", "supermarkets"],
+    "Dining": ["dining", "food", "food & drink", "food and drink", "food & dining", "food and dining", "restaurants", "eating out", "food & beverage", "f&b"],
+    "Transport": ["transport", "transportation", "commute", "travel & transport"],
+    "Shopping": ["shopping", "retail", "online shopping"],
+    "Bills": ["bills", "utilities", "bills & utilities", "bills and utilities", "insurance", "bills & insurance"],
+    "Entertainment": ["entertainment", "leisure", "subscriptions", "entertainment & subscriptions"],
+    "Health": ["health", "healthcare", "medical", "health & fitness", "health and fitness", "fitness", "health & wellness"],
+    "Travel": ["travel", "overseas", "holiday", "travel & holidays"],
+    "Fees": ["fees", "bank fees", "charges", "fees & charges", "bank charges"]
+  },
+  "lines": [
+    { "text": "NTUC FP XTRA AMK", "amount": 64.2, "expect": "Groceries" },
+    { "text": "SHENG SIONG #123", "amount": 38.75, "expect": "Groceries" },
+    { "text": "COLD STORAGE GREAT WORLD", "amount": 52.1, "expect": "Groceries" },
+    { "text": "DON DON DONKI ORCHARD", "amount": 27.4, "expect": "Groceries", "also": ["Shopping"] },
+    { "text": "GRABMART", "amount": 33.9, "expect": "Groceries" },
+    { "text": "REDMART LAZADA", "amount": 71.3, "expect": "Groceries", "also": ["Shopping"] },
+    { "text": "PRIME SUPERMARKET", "amount": 19.6, "expect": "Groceries" },
+
+    { "text": "TOAST BOX - TAMPINES", "amount": 6.4, "expect": "Dining" },
+    { "text": "KOPITIAM #2207", "amount": 4.5, "expect": "Dining" },
+    { "text": "GRABFOOD*KFC", "amount": 18.9, "expect": "Dining" },
+    { "text": "FOODPANDA*MCD", "amount": 15.2, "expect": "Dining" },
+    { "text": "LIHO TEA BUGIS", "amount": 5.9, "expect": "Dining" },
+    { "text": "SALADSTOP! CAPITOL", "amount": 16.5, "expect": "Dining" },
+    { "text": "DIN TAI FUNG PARAGON", "amount": 68.4, "expect": "Dining" },
+    { "text": "THE COFFEE BEAN", "amount": 7.8, "expect": "Dining" },
+    { "text": "STARBUCKS ION", "amount": 8.1, "expect": "Dining" },
+
+    { "text": "BUS/MRT ######", "amount": 1.89, "expect": "Transport" },
+    { "text": "SIMPLYGO", "amount": 2.47, "expect": "Transport" },
+    { "text": "GRAB RIDE", "amount": 14.6, "expect": "Transport" },
+    { "text": "GOJEK", "amount": 12.3, "expect": "Transport" },
+    { "text": "TADA RIDE", "amount": 11.8, "expect": "Transport" },
+    { "text": "CALTEX CLEMENTI", "amount": 72.0, "expect": "Transport" },
+    { "text": "WILSON PARKING", "amount": 3.6, "expect": "Transport" },
+
+    { "text": "UNIQLO ION", "amount": 59.8, "expect": "Shopping" },
+    { "text": "SHOPEE SG", "amount": 23.45, "expect": "Shopping" },
+    { "text": "LAZADA SG", "amount": 41.2, "expect": "Shopping" },
+    { "text": "AMAZON MKTPLACE", "amount": 36.99, "expect": "Shopping" },
+    { "text": "IKEA TAMPINES", "amount": 129.0, "expect": "Shopping" },
+    { "text": "DECATHLON", "amount": 45.9, "expect": "Shopping" },
+    { "text": "CHALLENGER", "amount": 89.0, "expect": "Shopping" },
+
+    { "text": "SP SERVICES", "amount": 96.4, "expect": "Bills" },
+    { "text": "SINGTEL MOBILE", "amount": 42.8, "expect": "Bills" },
+    { "text": "STARHUB ONLINE", "amount": 39.0, "expect": "Bills" },
+    { "text": "IRAS GIRO", "amount": 210.0, "expect": "Bills" },
+    { "text": "TOWN COUNCIL AMK", "amount": 76.5, "expect": "Bills" },
+    { "text": "AIA SINGAPORE", "amount": 118.0, "expect": "Bills" },
+
+    { "text": "NETFLIX.COM", "amount": 17.98, "expect": "Entertainment" },
+    { "text": "SPOTIFY P1A2B3", "amount": 11.98, "expect": "Entertainment" },
+    { "text": "DISNEY PLUS", "amount": 11.98, "expect": "Entertainment" },
+    { "text": "GOLDEN VILLAGE VIVO", "amount": 27.0, "expect": "Entertainment" },
+    { "text": "STEAM PURCHASE", "amount": 33.06, "expect": "Entertainment" },
+    { "text": "SISTIC", "amount": 88.0, "expect": "Entertainment" },
+
+    { "text": "GUARDIAN HEALTH", "amount": 23.5, "expect": "Health" },
+    { "text": "WATSONS", "amount": 14.9, "expect": "Health" },
+    { "text": "RAFFLES MEDICAL", "amount": 65.0, "expect": "Health" },
+    { "text": "POLYCLINIC AMK", "amount": 13.2, "expect": "Health" },
+    { "text": "ANYTIME FITNESS", "amount": 33.38, "expect": "Health" },
+
+    { "text": "AGODA.COM HOTEL", "amount": 186.4, "expect": "Travel" },
+    { "text": "SCOOT TIGERAIR", "amount": 142.0, "expect": "Travel" },
+    { "text": "STARBUCKS TOKYO JP", "amount": 9.2, "expect": "Travel", "also": ["Dining"] },
+    { "text": "GRAB* BANGKOK TH", "amount": 8.4, "expect": "Travel", "also": ["Transport"] },
+
+    { "text": "ANNUAL FEE", "amount": 196.2, "expect": "Fees" },
+    { "text": "LATE CHARGE", "amount": 100.0, "expect": "Fees" },
+    { "text": "FOREIGN TXN FEE", "amount": 3.25, "expect": "Fees" },
+
+    { "text": "ATM WITHDRAWAL", "amount": 100.0, "expect": "Others" },
+    { "text": "PAYNOW TO J TAN", "amount": 45.0, "expect": "Others" },
+    { "text": "FAST TRANSFER", "amount": 300.0, "expect": "Others" },
+    { "text": "SQ *7731", "amount": 10.0, "expect": "Others" },
+    { "text": "KR8 TRADING", "amount": 24.15, "expect": "Others" },
+    { "text": "GRAB", "amount": 20.0, "expect": "Others" },
+    { "text": "PAYPAL", "amount": 15.0, "expect": "Others" },
+    { "text": "SHOPEEPAY TOPUP", "amount": 50.0, "expect": "Others" },
+    { "text": "ABC ENTERPRISE", "amount": 32.0, "expect": "Others" }
+  ]
+}

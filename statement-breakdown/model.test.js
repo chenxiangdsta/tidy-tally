@@ -97,3 +97,11 @@ test("each statement gets a new session id", async () => {
   await callModel(lines, { fetchImpl: f, key: "k" });
   assert.notEqual(f.calls[0].init.headers["x-opencode-session"], f.calls[1].init.headers["x-opencode-session"]);
 });
+
+test("an eval can pass a different system prompt; the default is the production skill", async () => {
+  const f = fakeFetch(reply(JSON.stringify(good)));
+  await callModel(lines, { fetchImpl: f, key: "k", systemPrompt: "VARIANT PROMPT" });
+  await callModel(lines, { fetchImpl: f, key: "k" });
+  assert.equal(f.calls[0].body.messages[0].content, "VARIANT PROMPT");
+  assert.ok(f.calls[1].body.messages[0].content.includes("# Categorise statement spending"));
+});

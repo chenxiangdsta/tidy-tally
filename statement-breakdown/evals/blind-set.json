@@ -1,0 +1,462 @@
+{
+ "about": "Blind set: merchants the skill does not mention, labelled by a separate agent that never saw the skill (general knowledge only). 'also' lists other acceptable answers. Every non-Others category has at least 2 lines.",
+ "synonyms": {
+  "Groceries": [
+   "grocery",
+   "groceries",
+   "supermarket",
+   "supermarkets"
+  ],
+  "Dining": [
+   "dining",
+   "food",
+   "food & drink",
+   "food and drink",
+   "food & dining",
+   "food and dining",
+   "restaurants",
+   "eating out",
+   "food & beverage",
+   "f&b"
+  ],
+  "Transport": [
+   "transport",
+   "transportation",
+   "commute",
+   "travel & transport"
+  ],
+  "Shopping": [
+   "shopping",
+   "retail",
+   "online shopping"
+  ],
+  "Bills": [
+   "bills",
+   "utilities",
+   "bills & utilities",
+   "bills and utilities",
+   "insurance",
+   "bills & insurance"
+  ],
+  "Entertainment": [
+   "entertainment",
+   "leisure",
+   "subscriptions",
+   "entertainment & subscriptions"
+  ],
+  "Health": [
+   "health",
+   "healthcare",
+   "medical",
+   "health & fitness",
+   "health and fitness",
+   "fitness",
+   "health & wellness"
+  ],
+  "Travel": [
+   "travel",
+   "overseas",
+   "holiday",
+   "travel & holidays"
+  ],
+  "Fees": [
+   "fees",
+   "bank fees",
+   "charges",
+   "fees & charges",
+   "bank charges"
+  ],
+  "Education": [
+   "education",
+   "learning",
+   "courses",
+   "tuition",
+   "education & learning"
+  ],
+  "Pets": [
+   "pets",
+   "pet care",
+   "pet"
+  ],
+  "Personal Care": [
+   "personal care",
+   "beauty",
+   "grooming",
+   "hair & beauty",
+   "beauty & personal care"
+  ]
+ },
+ "lines": [
+  {
+   "text": "GIANT TAMPINES",
+   "amount": 69.5,
+   "expect": "Groceries"
+  },
+  {
+   "text": "7-ELEVEN #1023",
+   "amount": 85.29,
+   "expect": "Groceries"
+  },
+  {
+   "text": "CHEERS",
+   "amount": 138.86,
+   "expect": "Groceries"
+  },
+  {
+   "text": "MUSTAFA CENTRE",
+   "amount": 71.45,
+   "expect": "Shopping",
+   "also": [
+    "Groceries"
+   ]
+  },
+  {
+   "text": "HAO MART",
+   "amount": 77.65,
+   "expect": "Groceries"
+  },
+  {
+   "text": "U STARS SUPERMARKET",
+   "amount": 89.35,
+   "expect": "Groceries"
+  },
+  {
+   "text": "JOLLIBEE",
+   "amount": 30.15,
+   "expect": "Dining"
+  },
+  {
+   "text": "HAIDILAO",
+   "amount": 78.25,
+   "expect": "Dining"
+  },
+  {
+   "text": "SHAKE SHACK JEWEL",
+   "amount": 95.59,
+   "expect": "Dining"
+  },
+  {
+   "text": "SWENSEN'S",
+   "amount": 119.57,
+   "expect": "Dining"
+  },
+  {
+   "text": "MCD",
+   "amount": 16.84,
+   "expect": "Dining"
+  },
+  {
+   "text": "BURGER KING",
+   "amount": 47.6,
+   "expect": "Dining"
+  },
+  {
+   "text": "OLD CHANG KEE",
+   "amount": 16.33,
+   "expect": "Dining"
+  },
+  {
+   "text": "CHAGEE",
+   "amount": 122.02,
+   "expect": "Dining"
+  },
+  {
+   "text": "SUSHIRO",
+   "amount": 104.94,
+   "expect": "Dining"
+  },
+  {
+   "text": "TIM HORTONS",
+   "amount": 9.16,
+   "expect": "Dining"
+  },
+  {
+   "text": "EZ-LINK TOP UP",
+   "amount": 147.38,
+   "expect": "Transport"
+  },
+  {
+   "text": "TRANSITLINK",
+   "amount": 144.82,
+   "expect": "Transport"
+  },
+  {
+   "text": "RYDE",
+   "amount": 99.13,
+   "expect": "Transport"
+  },
+  {
+   "text": "CDG ZIG",
+   "amount": 93.49,
+   "expect": "Transport"
+  },
+  {
+   "text": "SPC SERVICE STN",
+   "amount": 26.15,
+   "expect": "Transport"
+  },
+  {
+   "text": "LTA ERP",
+   "amount": 5.21,
+   "expect": "Transport"
+  },
+  {
+   "text": "HDB CARPARK",
+   "amount": 80.67,
+   "expect": "Transport"
+  },
+  {
+   "text": "MR DIY",
+   "amount": 11.75,
+   "expect": "Shopping"
+  },
+  {
+   "text": "DAISO",
+   "amount": 30.96,
+   "expect": "Shopping"
+  },
+  {
+   "text": "POPULAR BOOKSTORE",
+   "amount": 38.57,
+   "expect": "Shopping",
+   "also": [
+    "Education"
+   ]
+  },
+  {
+   "text": "KINOKUNIYA",
+   "amount": 7.42,
+   "expect": "Shopping"
+  },
+  {
+   "text": "HARVEY NORMAN",
+   "amount": 71.2,
+   "expect": "Shopping"
+  },
+  {
+   "text": "ZARA",
+   "amount": 67.76,
+   "expect": "Shopping"
+  },
+  {
+   "text": "TAOBAO",
+   "amount": 126.84,
+   "expect": "Shopping"
+  },
+  {
+   "text": "SEPHORA",
+   "amount": 79.31,
+   "expect": "Shopping",
+   "also": [
+    "Personal Care"
+   ]
+  },
+  {
+   "text": "TEMU",
+   "amount": 97.12,
+   "expect": "Shopping"
+  },
+  {
+   "text": "M1 LIMITED",
+   "amount": 76.47,
+   "expect": "Bills"
+  },
+  {
+   "text": "MYREPUBLIC",
+   "amount": 100.38,
+   "expect": "Bills"
+  },
+  {
+   "text": "GREAT EASTERN LIFE",
+   "amount": 70.23,
+   "expect": "Bills"
+  },
+  {
+   "text": "PRUDENTIAL",
+   "amount": 43.89,
+   "expect": "Bills"
+  },
+  {
+   "text": "LTA ROAD TAX",
+   "amount": 149.66,
+   "expect": "Bills",
+   "also": [
+    "Transport"
+   ]
+  },
+  {
+   "text": "AXS PTE LTD",
+   "amount": 149.37,
+   "expect": "Bills",
+   "also": [
+    "Others"
+   ]
+  },
+  {
+   "text": "YOUTUBE PREMIUM",
+   "amount": 126.51,
+   "expect": "Entertainment"
+  },
+  {
+   "text": "APPLE.COM/BILL",
+   "amount": 107.05,
+   "expect": "Entertainment",
+   "also": [
+    "Bills",
+    "Others"
+   ]
+  },
+  {
+   "text": "CATHAY CINEPLEX",
+   "amount": 49.35,
+   "expect": "Entertainment"
+  },
+  {
+   "text": "PLAYSTATION NETWORK",
+   "amount": 36.76,
+   "expect": "Entertainment"
+  },
+  {
+   "text": "UNIVERSAL STUDIOS SG",
+   "amount": 45.49,
+   "expect": "Entertainment"
+  },
+  {
+   "text": "UNITY PHARMACY",
+   "amount": 13.32,
+   "expect": "Health",
+   "also": [
+    "Personal Care",
+    "Shopping"
+   ]
+  },
+  {
+   "text": "FULLERTON HEALTH",
+   "amount": 115.64,
+   "expect": "Health"
+  },
+  {
+   "text": "Q&M DENTAL",
+   "amount": 61.86,
+   "expect": "Health"
+  },
+  {
+   "text": "PURE FITNESS",
+   "amount": 127.45,
+   "expect": "Health"
+  },
+  {
+   "text": "MOUNT ELIZABETH HOSP",
+   "amount": 59.82,
+   "expect": "Health"
+  },
+  {
+   "text": "SKILLSFUTURE",
+   "amount": 143.83,
+   "expect": "Education"
+  },
+  {
+   "text": "KUMON",
+   "amount": 127.55,
+   "expect": "Education"
+  },
+  {
+   "text": "COURSERA",
+   "amount": 3.08,
+   "expect": "Education"
+  },
+  {
+   "text": "NUS",
+   "amount": 33.83,
+   "expect": "Education"
+  },
+  {
+   "text": "PET LOVERS CENTRE",
+   "amount": 136.81,
+   "expect": "Pets"
+  },
+  {
+   "text": "MOUNT PLEASANT VET",
+   "amount": 72.09,
+   "expect": "Pets"
+  },
+  {
+   "text": "QB HOUSE",
+   "amount": 147.11,
+   "expect": "Personal Care"
+  },
+  {
+   "text": "EMPIRE BARBERS",
+   "amount": 61.42,
+   "expect": "Personal Care"
+  },
+  {
+   "text": "TRIP.COM",
+   "amount": 13.74,
+   "expect": "Travel"
+  },
+  {
+   "text": "JETSTAR",
+   "amount": 95.53,
+   "expect": "Travel"
+  },
+  {
+   "text": "MARRIOTT KUALA LUMPUR MY",
+   "amount": 117.44,
+   "expect": "Travel"
+  },
+  {
+   "text": "INTEREST CHARGE",
+   "amount": 42.66,
+   "expect": "Fees"
+  },
+  {
+   "text": "CASH ADVANCE FEE",
+   "amount": 15.81,
+   "expect": "Fees"
+  },
+  {
+   "text": "NETS QR PAYMENT",
+   "amount": 51.89,
+   "expect": "Others"
+  },
+  {
+   "text": "PAYNOW-FAST 9123####",
+   "amount": 144.72,
+   "expect": "Others"
+  },
+  {
+   "text": "GIRO - J LIM",
+   "amount": 114.43,
+   "expect": "Others"
+  },
+  {
+   "text": "ATM CASH SGD",
+   "amount": 20.34,
+   "expect": "Others"
+  },
+  {
+   "text": "BILL PAYMENT - CITI CARD",
+   "amount": 39.22,
+   "expect": "Others",
+   "also": [
+    "Bills"
+   ]
+  },
+  {
+   "text": "POS 4829",
+   "amount": 17.85,
+   "expect": "Others"
+  },
+  {
+   "text": "XYZ PTE LTD",
+   "amount": 11.8,
+   "expect": "Others"
+  },
+  {
+   "text": "TRF TO OWN A/C",
+   "amount": 120.16,
+   "expect": "Others"
+  }
+ ]
+}

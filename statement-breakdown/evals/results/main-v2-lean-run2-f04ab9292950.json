@@ -1,0 +1,274 @@
+{
+ "variant": "v2-lean",
+ "run": 2,
+ "model": "deepseek-v4.1-flash",
+ "ms": 24472,
+ "error": null,
+ "raw": {
+  "categories": [
+   "Dining",
+   "Health",
+   "Travel",
+   "Entertainment",
+   "Fees",
+   "Transport",
+   "Bills",
+   "Shopping",
+   "Groceries"
+  ],
+  "assignments": [
+   {
+    "id": 0,
+    "category": "Dining"
+   },
+   {
+    "id": 1,
+    "category": "Dining"
+   },
+   {
+    "id": 2,
+    "category": "Health"
+   },
+   {
+    "id": 3,
+    "category": "Health"
+   },
+   {
+    "id": 4,
+    "category": "Travel"
+   },
+   {
+    "id": 5,
+    "category": "Dining"
+   },
+   {
+    "id": 6,
+    "category": "Entertainment"
+   },
+   {
+    "id": 7,
+    "category": "Others"
+   },
+   {
+    "id": 8,
+    "category": "Fees"
+   },
+   {
+    "id": 9,
+    "category": "Dining"
+   },
+   {
+    "id": 10,
+    "category": "Others"
+   },
+   {
+    "id": 11,
+    "category": "Transport"
+   },
+   {
+    "id": 12,
+    "category": "Travel"
+   },
+   {
+    "id": 13,
+    "category": "Bills"
+   },
+   {
+    "id": 14,
+    "category": "Transport"
+   },
+   {
+    "id": 15,
+    "category": "Entertainment"
+   },
+   {
+    "id": 16,
+    "category": "Health"
+   },
+   {
+    "id": 17,
+    "category": "Others"
+   },
+   {
+    "id": 18,
+    "category": "Shopping"
+   },
+   {
+    "id": 19,
+    "category": "Transport"
+   },
+   {
+    "id": 20,
+    "category": "Transport"
+   },
+   {
+    "id": 21,
+    "category": "Groceries"
+   },
+   {
+    "id": 22,
+    "category": "Entertainment"
+   },
+   {
+    "id": 23,
+    "category": "Dining"
+   },
+   {
+    "id": 24,
+    "category": "Health"
+   },
+   {
+    "id": 25,
+    "category": "Dining"
+   },
+   {
+    "id": 26,
+    "category": "Others"
+   },
+   {
+    "id": 27,
+    "category": "Transport"
+   },
+   {
+    "id": 28,
+    "category": "Shopping"
+   },
+   {
+    "id": 29,
+    "category": "Shopping"
+   },
+   {
+    "id": 30,
+    "category": "Shopping"
+   },
+   {
+    "id": 31,
+    "category": "Bills"
+   },
+   {
+    "id": 32,
+    "category": "Shopping"
+   },
+   {
+    "id": 33,
+    "category": "Groceries"
+   },
+   {
+    "id": 34,
+    "category": "Groceries"
+   },
+   {
+    "id": 35,
+    "category": "Shopping"
+   },
+   {
+    "id": 36,
+    "category": "Health"
+   },
+   {
+    "id": 37,
+    "category": "Others"
+   },
+   {
+    "id": 38,
+    "category": "Dining"
+   },
+   {
+    "id": 39,
+    "category": "Transport"
+   },
+   {
+    "id": 40,
+    "category": "Shopping"
+   },
+   {
+    "id": 41,
+    "category": "Others"
+   },
+   {
+    "id": 42,
+    "category": "Bills"
+   },
+   {
+    "id": 43,
+    "category": "Bills"
+   },
+   {
+    "id": 44,
+    "category": "Entertainment"
+   },
+   {
+    "id": 45,
+    "category": "Others"
+   },
+   {
+    "id": 46,
+    "category": "Groceries"
+   },
+   {
+    "id": 47,
+    "category": "Groceries"
+   },
+   {
+    "id": 48,
+    "category": "Others"
+   },
+   {
+    "id": 49,
+    "category": "Groceries"
+   },
+   {
+    "id": 50,
+    "category": "Transport"
+   },
+   {
+    "id": 51,
+    "category": "Dining"
+   },
+   {
+    "id": 52,
+    "category": "Dining"
+   },
+   {
+    "id": 53,
+    "category": "Fees"
+   },
+   {
+    "id": 54,
+    "category": "Groceries"
+   },
+   {
+    "id": 55,
+    "category": "Fees"
+   },
+   {
+    "id": 56,
+    "category": "Dining"
+   },
+   {
+    "id": 57,
+    "category": "Bills"
+   },
+   {
+    "id": 58,
+    "category": "Entertainment"
+   },
+   {
+    "id": 59,
+    "category": "Transport"
+   },
+   {
+    "id": 60,
+    "category": "Bills"
+   },
+   {
+    "id": 61,
+    "category": "Transport"
+   },
+   {
+    "id": 62,
+    "category": "Entertainment"
+   }
+  ]
+ }
+}
