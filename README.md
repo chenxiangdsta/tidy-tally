@@ -17,25 +17,28 @@ Read them with `python -m http.server 5174 -d wiki`, then open http://localhost:
 Needs Node 22 or newer. No install step, no packages.
 
 ```powershell
-node statement-breakdown/server.js
+node --env-file-if-exists=statement-breakdown/.env statement-breakdown/server.js
 ```
 
 Open http://localhost:5176/app, tick the notice, and upload `statement-breakdown/samples/simple.csv`.
+
+**Real model:** create `statement-breakdown/.env` containing one line, `OPENCODE_API_KEY=<your key>`. Git ignores this file. With it, `/categorise` calls OpenCode Go. Without it, the server runs in stub mode.
 
 Without an API key the server runs in **stub mode**: `/categorise` returns valid fake groupings, so the whole page can be built and tested without a key. Choose the stub behaviour with `TIDY_STUB`:
 
 ```powershell
 $env:TIDY_STUB = "error:model_failed"
-node statement-breakdown/server.js
+node --env-file-if-exists=statement-breakdown/.env statement-breakdown/server.js
 ```
 
 | `TIDY_STUB` | What `/categorise` returns |
 |---|---|
 | `fake` (default with no key) | Fake groupings by the merchant's first letter |
+| unset, with a key | The real OpenCode Go model |
 | `others` | Every line in "Others" |
 | `error:bad_request`, `error:too_large`, `error:no_key`, `error:model_failed` | That error |
 
-The real OpenCode Go call arrives in Dev A's task A2. After that, setting `$env:OPENCODE_API_KEY` uses the real model.
+`TIDY_STUB` wins over the key, so `$env:TIDY_STUB = "fake"` uses the stub even when `.env` exists.
 
 ## Tests
 
