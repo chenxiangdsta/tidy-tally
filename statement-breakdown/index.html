@@ -8,30 +8,37 @@
 </head>
 <body>
 <main>
-  <h1>Tidy Tally</h1>
+  <h1 id="title" tabindex="-1">Tidy Tally</h1>
   <p class="sub">See where your money went, grouped for you.</p>
+
+  <!-- One polite live region for the whole page: it announces the results summary. -->
+  <div id="status" class="sr-only" role="status" aria-live="polite"></div>
 
   <section id="ready">
     <label class="consent">
       <input type="checkbox" id="consent">
       <span>I understand the merchant text and amounts from my statement are sent to an AI service to be grouped. Nothing is stored. Account numbers and names are not sent.</span>
     </label>
-    <p><input type="file" id="file" accept=".csv,text/csv" disabled></p>
+    <p>
+      <label for="file" class="sr-only">Choose your CSV bank statement</label>
+      <input type="file" id="file" accept=".csv,text/csv" disabled>
+    </p>
     <button type="button" id="upload" disabled>Upload and group</button>
   </section>
 
-  <section id="processing" hidden aria-live="polite">
+  <section id="processing" hidden>
     <div class="spinner" aria-hidden="true"></div>
-    <p>Grouping your spending…</p>
+    <p id="processing-msg" tabindex="-1">Grouping your spending…</p>
   </section>
 
-  <section id="results" hidden aria-live="polite">
+  <section id="results" hidden>
+    <h2 id="results-heading" class="sr-only" tabindex="-1">Results</h2>
     <div id="results-body"></div>
     <button type="button" id="again">Start over</button>
   </section>
 
-  <section id="error" hidden role="alert">
-    <p id="error-message"></p>
+  <section id="error" hidden>
+    <p id="error-message" tabindex="-1"></p>
     <button type="button" id="back">Back to start</button>
   </section>
 </main>

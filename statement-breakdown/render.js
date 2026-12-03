@@ -100,6 +100,15 @@ export function summarise(lines, answer) {
   };
 }
 
+/** One short sentence group for the screen-reader live region when Results appear. */
+export function resultsAnnouncement(s) {
+  const n = s.categories.length;
+  let where;
+  if (n === 0) where = "all in Others";
+  else where = `across ${n} ${n === 1 ? "category" : "categories"}${s.others ? " and Others" : ""}`;
+  return `Results ready. ${money(s.totalCents)} spent ${where}. ${s.count} lines, matches your statement.`;
+}
+
 // ---------- DOM ----------
 // textContent only, never innerHTML: merchant text comes from a file the user picked.
 function el(tag, text, cls) {
