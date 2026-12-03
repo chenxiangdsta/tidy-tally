@@ -8,7 +8,7 @@ The page sends the debit lines of one statement. The server returns a category f
 
 - `lines`: 1 to 500 items, in file order.
 - `id`: integer, `0` to `n-1`, unique.
-- `text`: merchant description, at most 200 characters, with runs of six or more digits already masked by the page.
+- `text`: merchant description, at most 200 characters, with account and card numbers already masked by the page: any run of digits, or digit groups joined by single spaces or hyphens, totalling six or more digits becomes one `#` per digit. The server masks again with the same rule.
 - `amount`: positive number in dollars, at most 2 decimals. Debits only.
 
 Nothing else is sent. No dates, balances or account details.

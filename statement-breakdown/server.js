@@ -5,7 +5,7 @@
 import http from "node:http";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { checkRequest, checkAnswer } from "./validate.js";
+import { checkRequest, checkAnswer, maskDigits } from "./validate.js";
 
 const DIR = import.meta.dirname;
 const HOST = "127.0.0.1";
@@ -42,18 +42,18 @@ function log(req, status, lineCount) {
 
 function readBody(req) {
   return new Promise((resolve, reject) => {
+    // Over the limit: stop keeping chunks but drain the rest, so the client still
+    // gets the contract's too_large reply instead of a dropped connection.
     const chunks = [];
     let size = 0;
     req.on("data", (c) => {
       size += c.length;
-      if (size > MAX_BODY) {
-        reject(new Error("too_large"));
-        req.destroy();
-        return;
-      }
-      chunks.push(c);
+      if (size <= MAX_BODY) chunks.push(c);
     });
-    req.on("end", () => resolve(Buffer.concat(chunks).toString("utf8")));
+    req.on("end", () => {
+      if (size > MAX_BODY) reject(new Error("too_large"));
+      else resolve(Buffer.concat(chunks).toString("utf8"));
+    });
     req.on("error", reject);
   });
 }
@@ -101,11 +101,12 @@ async function categorise(req, res) {
   }
 
   const bad = checkRequest(body);
-  const lines = Array.isArray(body?.lines) ? body.lines : [];
   if (bad) {
-    log(req, STATUS[bad], lines.length);
+    log(req, STATUS[bad], Array.isArray(body?.lines) ? body.lines.length : 0);
     return send(res, STATUS[bad], await errorBody(bad));
   }
+  // Re-mask long digit runs even though the page should have done it. Belt and braces lah.
+  const lines = body.lines.map((l) => ({ id: l.id, text: maskDigits(l.text), amount: l.amount }));
 
   let code = null;
   let answer = null;
@@ -138,7 +139,7 @@ async function categorise(req, res) {
   send(res, 200, answer);
 }
 
-const server = http.createServer(async (req, res) => {
+export const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://${HOST}`);
   try {
     if (req.method === "POST" && url.pathname === "/categorise") return await categorise(req, res);

@@ -37,12 +37,20 @@ node statement-breakdown/server.js
 
 The real OpenCode Go call arrives in Dev A's task A2. After that, setting `$env:OPENCODE_API_KEY` uses the real model.
 
+## Tests
+
+Node's built-in test runner, no packages:
+
+```powershell
+node --test statement-breakdown/
+```
+
 ## Where things are
 
 | Path | What | Owner |
 |---|---|---|
 | `statement-breakdown/contract/` | Example request, response and error files for `POST /categorise` | Both, changed only by agreement |
-| `statement-breakdown/server.js`, `validate.js` | Server, stub, request and answer checks | Dev A |
+| `statement-breakdown/server.js`, `validate.js`, `*.test.js` | Server, stub, request and answer checks, and their tests | Dev A |
 | `statement-breakdown/index.html`, `style.css`, `app.js`, `parse.js`, `render.js` | The app page | Dev B |
 | `statement-breakdown/samples/` | Small hand-written CSVs for trying the app | Both |
 
