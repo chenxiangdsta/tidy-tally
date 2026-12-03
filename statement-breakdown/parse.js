@@ -140,7 +140,9 @@ export function maskDigits(text) {
 // ---------- the whole file ----------
 
 /**
- * @returns {{ lines: {id:number, date:string, text:string, cents:number}[], moneyInCents: number }}
+ * @returns {{ lines: {id:number, date:string, text:string, cents:number}[], moneyInCents: number,
+ *             range: {from:string, to:string} }}
+ * range is the first and last date in the whole file, credits included.
  * Lines are the debits only, in file order, with ids 0..n-1. Amounts are whole cents so the
  * totals never pick up float rounding errors. Dates stay in the browser.
  */
@@ -167,7 +169,8 @@ export function parseCsv(text) {
   });
   if (lines.length === 0) throw new ParseError("no_debits");
   if (lines.length > MAX_LINES) throw new ParseError("too_large");
-  return { lines, moneyInCents };
+  const sorted = [...dates].sort(); // ISO dates sort as text
+  return { lines, moneyInCents, range: { from: sorted[0], to: sorted[sorted.length - 1] } };
 }
 
 /** Builds the POST /categorise body. Only id, text and amount ever leave the browser. */

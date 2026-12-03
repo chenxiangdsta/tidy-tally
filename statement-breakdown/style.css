@@ -12,8 +12,20 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .spinner{width:28px;height:28px;border:3px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:spin .9s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.spinner{animation-duration:3s}}
-.total{font-size:28px;font-weight:700;margin:0}
-.check{color:var(--muted);font-size:14px}
-.group{border-top:1px solid var(--line);padding-top:8px}
-.group h3{font-size:16px;margin:0 0 4px}
-.group ul{margin:0 0 12px;padding-left:18px;color:var(--muted);font-size:14px}
+.num{font-variant-numeric:tabular-nums}
+.small{font-size:14px;margin:0 0 4px}
+.total{font-size:32px;font-weight:700;letter-spacing:-.01em;margin:0}
+.check{color:#2f6b4f;font-size:14px;margin:4px 0 20px}
+.group{border-top:1px solid var(--line);padding:10px 0 4px}
+.group summary{display:block;cursor:pointer;list-style:none;padding:2px 0}
+.group summary::-webkit-details-marker{display:none}
+.group summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.row{display:flex;justify-content:space-between;gap:12px}
+.row b::before{content:"\25B8";display:inline-block;width:1.1em;color:var(--muted)}
+.group[open] .row b::before{content:"\25BE"}
+.track{display:block;height:6px;background:#e2e5ed;border-radius:3px;margin:6px 0 4px}
+.fill{display:block;height:100%;background:var(--accent);border-radius:3px}
+.lines{margin:6px 0 8px;padding:0;list-style:none;color:#475066;font-size:14px}
+.lines li{display:flex;justify-content:space-between;gap:12px;padding:2px 0}
+.lines li span:first-child{min-width:0;overflow-wrap:anywhere}
+#again{margin-top:20px;background:#fff;color:var(--accent)}

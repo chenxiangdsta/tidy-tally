@@ -148,6 +148,12 @@ test("parseCsv: simple.csv gives 8 debits and the salary as money in", () => {
   assert.ok(lines.every((l) => l.cents > 0 && Number.isInteger(l.cents)));
 });
 
+test("parseCsv: the date range covers every row, credits included, in any order", () => {
+  assert.deepEqual(parseCsv(simple).range, { from: "2026-11-01", to: "2026-11-09" });
+  const shuffled = HEAD + "2026-11-20,B,-1.00\n2026-10-30,SALARY,50.00\n2026-11-05,C,-2.00\n";
+  assert.deepEqual(parseCsv(shuffled).range, { from: "2026-10-30", to: "2026-11-20" });
+});
+
 test("parseCsv: quoted descriptions, BOM, CRLF and shuffled columns", () => {
   const csv = '﻿Amount,Date,Description\r\n-5.00,2026-11-01,"CAFE, THE ""BIG"" ONE"\r\n10.00,2026-11-02,REFUND\r\n';
   const { lines, moneyInCents } = parseCsv(csv);
