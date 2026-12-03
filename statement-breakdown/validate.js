@@ -39,11 +39,13 @@ export function checkRequest(body) {
 }
 
 /**
- * Second safety net behind the page: hide runs of 6+ digits (account and card
- * numbers) before anything is sent to the model. Already-masked text is unchanged.
+ * Second safety net behind the page: hide account and card numbers before anything is
+ * sent to the model. A run of digits, or digit groups joined by single spaces or hyphens,
+ * that totals 6+ digits gets one # per digit. Same regex as parse.js on the page, so the
+ * two never disagree lah. Already-masked text is unchanged.
  */
 export function maskDigits(text) {
-  return text.replace(/\d{6,}/g, (m) => "#".repeat(m.length));
+  return text.replace(/\d+(?:[ -]\d+)*/g, (run) => (run.replace(/\D/g, "").length >= 6 ? run.replace(/\d/g, "#") : run));
 }
 
 export const MAX_CATEGORIES = 10;
