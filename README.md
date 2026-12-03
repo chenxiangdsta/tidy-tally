@@ -6,7 +6,7 @@ Upload one CSV bank statement and see total spending and spend per category, wit
 |---|---|
 | Design plan | `wiki/statement-breakdown-design.html` |
 | Architecture plan | `wiki/statement-breakdown-architecture.html` |
-| Dev split (vertical slices for 2 devs) | `wiki/statement-breakdown-dev-split.html` |
+| Dev split (walking skeleton, then two tracks split at the contract) | `wiki/statement-breakdown-dev-split.html` |
 
 Plain static HTML with no build step. To read them locally:
 

@@ -83,7 +83,7 @@ match check, render Results
     <li>Plain Node with no packages: the repo has no build tooling, and one endpoint does not justify a framework.</li>
     <li>A skill folder loaded by the server at runtime, not a prompt buried in code: the same files serve the running app and the coding agent, so the rules are written once, versioned, reviewed and tested like any skill. This is the one new technique in the project.</li>
     <li>OpenCode Go instead of a vendor SDK: it is an OpenAI-compatible endpoint the team already has a key and a working call shape for.</li>
-    <li>Small modules (<code>parse.js</code>, <code>render.js</code>, <code>app.js</code>, <code>validate.js</code>) instead of two big files: two devs can each own whole features without constant merge conflicts.</li>
+    <li>Small modules (<code>parse.js</code>, <code>render.js</code>, <code>app.js</code>, <code>validate.js</code>) instead of two big files: each dev owns their own files on their side of the contract, without merge conflicts.</li>
     <li>Folding bad model output into "Others" instead of failing: the user still gets a full, correct breakdown, and the Others share exposes how well the grouping worked.</li>
   </ul>
 
