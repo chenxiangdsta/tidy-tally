@@ -93,9 +93,10 @@
   <h2>Input rules</h2>
   <ul>
     <li>One CSV file per upload. Multiple files, PDF, OFX and QIF are not accepted and show the Error state.</li>
-    <li>The page finds the date, description and amount columns from their header names, including files with separate Debit and Credit columns. A single signed amount column is read as negative for debits. If the columns cannot be identified, the Error state appears.</li>
+    <li>The page reads one fixed layout: a header row with <code>date</code>, <code>description</code> and <code>amount</code> columns, in any order and any letter case. A negative amount is a debit and a positive amount is money in. Amounts are plain numbers with an optional currency sign and thousands commas. Comma-decimal formats such as 1.234,50 are not read. Dates may be ISO (2026-11-01), day, month name and year (4 Nov 2026), or slash dates, which are read day first unless the file proves month first.</li>
+    <li>Any other layout shows the Error state for now: other header names, rows above the header, or separate Debit and Credit columns. Reading more bank layouts is a later extension.</li>
     <li>Up to 500 debit lines. A larger file shows the Error state with a message saying the file is too large.</li>
-    <li>Before upload, runs of six or more digits in the description (account and card numbers) are masked, so they are not sent.</li>
+    <li>Before upload, runs of six or more digits in the description, and digit groups joined by single spaces or hyphens that total six or more digits (account and card numbers), are masked, so they are not sent.</li>
   </ul>
 
   <h2>Success measure</h2>
@@ -103,7 +104,7 @@
     <li><b>Metric:</b> the number of places the user must look to see spend per category. Today it is one per spend, so roughly 40 to 100 a month.</li>
     <li><b>Target:</b> 1, the results page. The user reads every category total from one screen without opening any category.</li>
     <li><b>Must not get worse:</b> Others holds no more than 25% of total spend, measured by amount.</li>
-    <li><b>Test:</b> a 30-minute check on 3 anonymised statements from different banks. Pass means the user sees clearly named categories for the month from only an upload, and the guardrail holds. If a statement breaks the guardrail, the categorisation guide is revised first.</li>
+    <li><b>Test:</b> a 30-minute check on 3 anonymised statements from different banks. Pass means the user sees clearly named categories for the month from only an upload, and the guardrail holds. If a statement breaks the guardrail, the categorisation guide is revised first. The 3 statements are first reshaped to the page's one layout, keeping the same lines.</li>
   </ul>
 
   <h2>Why these choices</h2>
