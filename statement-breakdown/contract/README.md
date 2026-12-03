@@ -17,7 +17,7 @@ Nothing else is sent. No dates, balances or account details.
 
 `response.json`
 
-- `categories`: the category names the model chose, 1 to 10 of them. `"Others"` is never listed here.
+- `categories`: the category names the model chose, 0 to 10 of them. `"Others"` is never listed here. The list is empty when every line ends up in `"Others"`.
 - `assignments`: exactly one item per request line, `{ "id", "category" }`. `category` is a name from `categories`, or `"Others"`.
 
 The server guarantees every request id appears exactly once. The page sums amounts from its own parsed lines, never from the response.

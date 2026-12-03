@@ -43,7 +43,7 @@ match check, render Results
   <div style="overflow-x:auto"><table>
     <tr><th></th><th>Shape and rules</th></tr>
     <tr><td>Request</td><td><code>{ "lines": [ { "id": 0, "text": "KOPI CORNER", "amount": 4.8 } ] }</code>. 1 to 500 lines in file order. <code>id</code> is an integer from 0 to n-1. <code>text</code> is at most 200 characters, cut and digit-masked by the page. <code>amount</code> is a positive number in dollars with at most 2 decimals, debits only. Dates, balances and account details stay in the browser.</td></tr>
-    <tr><td>Response (200)</td><td><code>{ "categories": ["Dining", "Transport"], "assignments": [ { "id": 0, "category": "Dining" } ] }</code>. <code>categories</code> lists 1 to 10 names and never includes "Others". <code>assignments</code> has exactly one item per request id, and each <code>category</code> is a listed name or "Others".</td></tr>
+    <tr><td>Response (200)</td><td><code>{ "categories": ["Dining", "Transport"], "assignments": [ { "id": 0, "category": "Dining" } ] }</code>. <code>categories</code> lists 0 to 10 names and never includes "Others". It is empty when every line ends up in "Others", which can happen on a small statement. <code>assignments</code> has exactly one item per request id, and each <code>category</code> is a listed name or "Others".</td></tr>
     <tr><td>Errors</td><td>Body is always <code>{ "error": "&lt;code&gt;" }</code>. <code>bad_request</code> (400): invalid JSON or wrong shape. <code>too_large</code> (400): body over 200 KB or more than 500 lines. <code>no_key</code> (502): no <code>OPENCODE_API_KEY</code> outside stub mode. <code>model_failed</code> (502): the model call failed, timed out, or its answer could not be validated. The page shows its own plain message for any non-200. The codes are for debugging only.</td></tr>
     <tr><td>Stub modes</td><td>The <code>TIDY_STUB</code> environment variable. <code>fake</code> (the default when no key is set) returns valid fake groupings by the merchant's first letter. <code>others</code> puts every line in "Others". <code>error:&lt;code&gt;</code> always returns that error. Stub mode stays in the code permanently, so the page can be built and tested without an API key.</td></tr>
   </table></div>
@@ -51,7 +51,7 @@ match check, render Results
   <h2>Validation and who does the maths</h2>
   <ul>
     <li>The model is asked for structured output: a category list and one category per line id. <code>checkAnswer</code> in <code>validate.js</code> enforces the rules below, and <code>checkRequest</code> enforces the request limits.</li>
-    <li>The server accepts 1 to 10 categories besides "Others". Otherwise the answer is invalid and the call fails.</li>
+    <li>The answer fails as <code>model_failed</code> only when it is the wrong shape, or lists more than 10 categories besides "Others" after cleaning. Category names are trimmed, capped at 30 characters, merged when they differ only by case, and a category named "Others" is treated as Others. Categories no line ends up in are dropped from the list.</li>
     <li>Any line id the model omits, repeats, invents, or assigns to an unknown category goes to "Others".</li>
     <li>A category with fewer than 2 lines is folded into "Others". This is how the "at least 2 lines" rule is enforced in code.</li>
     <li>The page sums every category from the original parsed amounts, never from numbers the model returns. The match check compares the parsed line count and total with the sum over all categories including Others. A mismatch is a hard Error.</li>
