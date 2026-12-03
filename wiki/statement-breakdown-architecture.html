@@ -39,12 +39,14 @@ match check, render Results
   </table>
 
   <h2>Contract: <code>POST /categorise</code></h2>
-  <table>
-    <tr><th></th><th>Shape</th></tr>
-    <tr><td>Request</td><td><code>{ "lines": [ { "id": 0, "text": "KOPI CORNER", "amount": 4.80 } ] }</code>. Only merchant text, a positive debit amount and a line id are sent. Dates, balances and account details stay in the browser.</td></tr>
-    <tr><td>Response</td><td><code>{ "categories": ["Dining", "Transport"], "assignments": [ { "id": 0, "category": "Dining" } ] }</code></td></tr>
-    <tr><td>Errors</td><td>HTTP 400 for a malformed or oversized request (body limit 200 KB, more than 500 lines). HTTP 502 for a missing <code>OPENCODE_API_KEY</code>, a model failure, or an answer that cannot be validated. The page shows the Error state for any non-200.</td></tr>
-  </table>
+  <p>Example files for every case live in <code>statement-breakdown/contract/</code>. The stub serves them and both devs test against them. A contract change updates this section and those files in the same pull request, agreed by both devs.</p>
+  <div style="overflow-x:auto"><table>
+    <tr><th></th><th>Shape and rules</th></tr>
+    <tr><td>Request</td><td><code>{ "lines": [ { "id": 0, "text": "KOPI CORNER", "amount": 4.8 } ] }</code>. 1 to 500 lines in file order. <code>id</code> is an integer from 0 to n-1. <code>text</code> is at most 200 characters, cut and digit-masked by the page. <code>amount</code> is a positive number in dollars with at most 2 decimals, debits only. Dates, balances and account details stay in the browser.</td></tr>
+    <tr><td>Response (200)</td><td><code>{ "categories": ["Dining", "Transport"], "assignments": [ { "id": 0, "category": "Dining" } ] }</code>. <code>categories</code> lists 1 to 10 names and never includes "Others". <code>assignments</code> has exactly one item per request id, and each <code>category</code> is a listed name or "Others".</td></tr>
+    <tr><td>Errors</td><td>Body is always <code>{ "error": "&lt;code&gt;" }</code>. <code>bad_request</code> (400): invalid JSON or wrong shape. <code>too_large</code> (400): body over 200 KB or more than 500 lines. <code>no_key</code> (502): no <code>OPENCODE_API_KEY</code> outside stub mode. <code>model_failed</code> (502): the model call failed, timed out, or its answer could not be validated. The page shows its own plain message for any non-200. The codes are for debugging only.</td></tr>
+    <tr><td>Stub modes</td><td>The <code>TIDY_STUB</code> environment variable. <code>fake</code> (the default when no key is set) returns valid fake groupings by the merchant's first letter. <code>others</code> puts every line in "Others". <code>error:&lt;code&gt;</code> always returns that error. Stub mode stays in the code permanently, so the page can be built and tested without an API key.</td></tr>
+  </table></div>
 
   <h2>Validation and who does the maths</h2>
   <ul>
@@ -74,7 +76,7 @@ match check, render Results
   </ul>
 
   <h2>Hosting and run</h2>
-  <p>Local only, started with one command (<code>node statement-breakdown/server.js</code>) on port 5176 with <code>OPENCODE_API_KEY</code> set. A <code>statement-breakdown</code> entry in <code>.claude/launch.json</code> starts it for preview. There is no build step, no CDN script and no runtime dependency.</p>
+  <p>Local only, started with one command (<code>node statement-breakdown/server.js</code>) on port 5176 with <code>OPENCODE_API_KEY</code> set. Without a key it starts in stub mode (see the contract above). A <code>statement-breakdown</code> entry in <code>.claude/launch.json</code> starts it for preview. There is no build step, no CDN script and no runtime dependency.</p>
 
   <h2>Why these choices</h2>
   <ul>
@@ -103,7 +105,9 @@ match check, render Results
     <li><code>statement-breakdown/validate.js</code></li>
     <li><code>statement-breakdown/skills/categorisation/</code> (<code>SKILL.md</code> and <code>references/</code>)</li>
     <li><code>statement-breakdown/fixtures/</code></li>
-    <li><code>.claude/launch.json</code> (new <code>statement-breakdown</code> entry)</li>
+    <li><code>statement-breakdown/contract/</code> (example request, response and error files)</li>
+    <li><code>statement-breakdown/samples/</code> (small hand-written CSVs for trying the app)</li>
+    <li><code>.claude/launch.json</code> in the repo (a <code>tidy-tally</code> entry)</li>
   </ul>
 </main>
 </body>

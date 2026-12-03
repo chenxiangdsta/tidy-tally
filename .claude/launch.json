@@ -1,0 +1,7 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "tidy-tally", "runtimeExecutable": "node", "runtimeArgs": ["statement-breakdown/server.js"], "port": 5176 },
+    { "name": "plans", "runtimeExecutable": "python", "runtimeArgs": ["-m", "http.server", "5174", "-d", "wiki"], "port": 5174 }
+  ]
+}

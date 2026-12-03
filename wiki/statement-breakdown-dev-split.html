@@ -20,7 +20,8 @@
     <li><b>Split at the contract:</b> Tidy Tally is a single flow (upload, parse, label, sum, show), so it has no independent features to hand out. The contract is the one clean seam. Dev A owns everything behind it, and Dev B owns everything in the browser.</li>
     <li><b>No shared files after the skeleton:</b> each dev edits only their own files. A change to the other side, or to the contract, is agreed first and made by that side's owner.</li>
     <li><b>Decisions follow the same line:</b> each dev decides freely how to build their own track, within the plans. A choice that sends new data off the device, changes the contract, needs the other side's files, or changes what the user sees or can upload is a joint decision. Both devs agree it and the plan pages are updated before it is built.</li>
-    <li><b>The stub keeps Dev B unblocked:</b> until Dev A's real endpoint lands, <code>/categorise</code> returns every line in "Others", so the page always has a valid response to build against.</li>
+    <li><b>The stub keeps Dev B unblocked:</b> with no API key, <code>/categorise</code> runs in stub mode and returns valid fake groupings, so Dev B can build every results and error state without a key. <code>TIDY_STUB</code> switches between fake groupings, everything in "Others", and each error. The stub stays in the code permanently.</li>
+    <li><b>The contract folder is shared:</b> <code>statement-breakdown/contract/</code> holds the example files both sides test against. It changes only by agreement, in the same pull request as the architecture plan.</li>
   </ul>
 
   <h2>Who owns what</h2>
@@ -35,10 +36,10 @@
   <h2>Phase 1 · Walking skeleton (both, together)</h2>
   <div class="task">
     <p><b>Contract:</b> agree <code>POST /categorise</code> exactly as written in the architecture plan.</p>
-    <p><b>Server:</b> <code>server.js</code> listens on <code>127.0.0.1:5176</code> and serves <code>/app</code>, the scripts and the stylesheet from a fixed file list. <code>/categorise</code> is a stub that returns every line id in "Others". <code>validate.js</code> exists with empty <code>checkRequest</code> and <code>checkAnswer</code>.</p>
+    <p><b>Server:</b> <code>server.js</code> listens on <code>127.0.0.1:5176</code> and serves <code>/app</code>, the scripts and the stylesheet from a fixed file list. <code>/categorise</code> runs in stub mode (fake groupings by default, set by <code>TIDY_STUB</code>) and serves the contract's error examples. <code>validate.js</code> exists with empty <code>checkRequest</code> and <code>checkAnswer</code>.</p>
     <p><b>Page:</b> the four states with minimal styling, <code>parse.js</code> for one fixed column layout (date, description, signed amount), and <code>render.js</code> showing the total and the Others list.</p>
-    <p><b>Launch:</b> add the <code>statement-breakdown</code> entry to <code>.claude/launch.json</code> (node, port 5176).</p>
-    <p><b>Done when:</b> a small hand-written CSV goes through the real page and the stub, and the Results state shows the correct total.</p>
+    <p><b>Contract:</b> example files in <code>statement-breakdown/contract/</code>. <b>Launch:</b> a <code>tidy-tally</code> entry in the repo's <code>.claude/launch.json</code> (node, port 5176).</p>
+    <p><b>Done when:</b> a small hand-written CSV goes through the real page and the stub, gets fake categories, and the Results state shows the correct total. <code>TIDY_STUB=error:model_failed</code> shows the Error state. The README says how to run it.</p>
   </div>
 
   <h2>Phase 2 · Dev A: behind the contract</h2>

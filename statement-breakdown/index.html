@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tidy Tally</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main>
+  <h1>Tidy Tally</h1>
+  <p class="sub">See where your money went, grouped for you.</p>
+
+  <section id="ready">
+    <label class="consent">
+      <input type="checkbox" id="consent">
+      <span>I understand the merchant text and amounts from my statement are sent to an AI service to be grouped. Nothing is stored. Account numbers and names are not sent.</span>
+    </label>
+    <p><input type="file" id="file" accept=".csv,text/csv" disabled></p>
+    <button type="button" id="upload" disabled>Upload and group</button>
+  </section>
+
+  <section id="processing" hidden aria-live="polite">
+    <p>Grouping your spending…</p>
+  </section>
+
+  <section id="results" hidden aria-live="polite">
+    <div id="results-body"></div>
+    <button type="button" id="again">Start over</button>
+  </section>
+
+  <section id="error" hidden role="alert">
+    <p id="error-message"></p>
+    <button type="button" id="back">Back to start</button>
+  </section>
+</main>
+<script type="module" src="/app.js"></script>
+</body>
+</html>

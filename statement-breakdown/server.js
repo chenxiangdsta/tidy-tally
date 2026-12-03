@@ -1,0 +1,170 @@
+// Tidy Tally local server. Serves the app and handles POST /categorise.
+// No npm packages, no build step. Run: node statement-breakdown/server.js
+// Aiyo, Phase 1 only got stub lah, the real OpenCode Go call comes in task A2.
+
+import http from "node:http";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+import { checkRequest, checkAnswer } from "./validate.js";
+
+const DIR = import.meta.dirname;
+const HOST = "127.0.0.1";
+const PORT = Number(process.env.PORT) || 5176;
+const MAX_BODY = 200 * 1024;
+
+// Fixed file list. Anything not here is a 404, so the skill, fixtures, contract
+// and this source file can never be downloaded. Don't simply add wildcard ah.
+const FILES = {
+  "/app": ["index.html", "text/html; charset=utf-8"],
+  "/style.css": ["style.css", "text/css; charset=utf-8"],
+  "/app.js": ["app.js", "text/javascript; charset=utf-8"],
+  "/parse.js": ["parse.js", "text/javascript; charset=utf-8"],
+  "/render.js": ["render.js", "text/javascript; charset=utf-8"],
+};
+
+const STATUS = { bad_request: 400, too_large: 400, no_key: 502, model_failed: 502 };
+
+// Mode: TIDY_STUB wins. Otherwise real when a key is set, fake when not.
+const KEY = process.env.OPENCODE_API_KEY || "";
+const MODE = process.env.TIDY_STUB || (KEY ? "real" : "fake");
+
+function send(res, status, body, type = "application/json") {
+  res.writeHead(status, { "content-type": type, "cache-control": "no-store" });
+  // Strings and file Buffers go out as-is, only plain objects get JSON-ed. Aiyo, learnt this the hard way.
+  res.end(typeof body === "string" || Buffer.isBuffer(body) ? body : JSON.stringify(body));
+}
+
+// Only method, path, status and line count. Never statement text, wah don't log the money.
+function log(req, status, lineCount) {
+  const n = lineCount == null ? "" : ` lines=${lineCount}`;
+  console.log(`${req.method} ${req.url} ${status}${n}`);
+}
+
+function readBody(req) {
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    let size = 0;
+    req.on("data", (c) => {
+      size += c.length;
+      if (size > MAX_BODY) {
+        reject(new Error("too_large"));
+        req.destroy();
+        return;
+      }
+      chunks.push(c);
+    });
+    req.on("end", () => resolve(Buffer.concat(chunks).toString("utf8")));
+    req.on("error", reject);
+  });
+}
+
+// Fake grouping by first letter, then fold groups under 2 lines into Others,
+// same rule the real validation uses. Good enough for Dev B to build the UI.
+const BUCKETS = [
+  [/^[A-F]/i, "Stub A-F"],
+  [/^[G-M]/i, "Stub G-M"],
+  [/^[N-S]/i, "Stub N-S"],
+  [/^[T-Z]/i, "Stub T-Z"],
+];
+
+export function fakeAnswer(lines) {
+  const pick = (text) => (BUCKETS.find(([re]) => re.test(text.trim())) || [null, "Others"])[1];
+  const assignments = lines.map((l) => ({ id: l.id, category: pick(l.text) }));
+  const counts = {};
+  for (const a of assignments) counts[a.category] = (counts[a.category] || 0) + 1;
+  for (const a of assignments) if (counts[a.category] < 2) a.category = "Others";
+  const categories = [...new Set(assignments.map((a) => a.category))].filter((c) => c !== "Others");
+  return { categories, assignments };
+}
+
+async function errorBody(code) {
+  // Stub errors come from the contract examples, so stub and contract cannot drift.
+  return readFile(path.join(DIR, "contract", `error-${code}.json`), "utf8");
+}
+
+async function categorise(req, res) {
+  let raw;
+  try {
+    raw = await readBody(req);
+  } catch (e) {
+    const code = e.message === "too_large" ? "too_large" : "bad_request";
+    log(req, STATUS[code]);
+    return send(res, STATUS[code], await errorBody(code));
+  }
+
+  let body;
+  try {
+    body = JSON.parse(raw);
+  } catch {
+    log(req, 400);
+    return send(res, 400, await errorBody("bad_request"));
+  }
+
+  const bad = checkRequest(body);
+  const lines = Array.isArray(body?.lines) ? body.lines : [];
+  if (bad) {
+    log(req, STATUS[bad], lines.length);
+    return send(res, STATUS[bad], await errorBody(bad));
+  }
+
+  let code = null;
+  let answer = null;
+  if (MODE.startsWith("error:")) {
+    code = MODE.slice(6);
+    if (!STATUS[code]) code = "model_failed";
+  } else if (MODE === "others") {
+    answer = { categories: [], assignments: lines.map((l) => ({ id: l.id, category: "Others" })) };
+  } else if (MODE === "fake") {
+    answer = fakeAnswer(lines);
+  } else if (!KEY) {
+    code = "no_key";
+  } else {
+    // Real OpenCode Go call not built yet. Task A2 replaces this, until then fail loudly.
+    console.log("real model call not implemented yet (task A2); use TIDY_STUB=fake");
+    code = "model_failed";
+  }
+
+  if (answer) {
+    const clean = checkAnswer(lines, answer);
+    if (typeof clean === "string") code = clean;
+    else answer = clean;
+  }
+
+  if (code) {
+    log(req, STATUS[code], lines.length);
+    return send(res, STATUS[code], await errorBody(code));
+  }
+  log(req, 200, lines.length);
+  send(res, 200, answer);
+}
+
+const server = http.createServer(async (req, res) => {
+  const url = new URL(req.url, `http://${HOST}`);
+  try {
+    if (req.method === "POST" && url.pathname === "/categorise") return await categorise(req, res);
+    if (req.method === "GET" && url.pathname === "/") {
+      // Landing page comes in task B5. Until then, straight to the app.
+      log(req, 302);
+      res.writeHead(302, { location: "/app" });
+      return res.end();
+    }
+    const file = req.method === "GET" && FILES[url.pathname];
+    if (!file) {
+      log(req, 404);
+      return send(res, 404, "Not found", "text/plain; charset=utf-8");
+    }
+    const data = await readFile(path.join(DIR, file[0]));
+    log(req, 200);
+    send(res, 200, data, file[1]);
+  } catch (e) {
+    console.error(`${req.method} ${req.url} 500 ${e.code || e.name}`);
+    if (!res.headersSent) send(res, 500, "Server error", "text/plain; charset=utf-8");
+  }
+});
+
+// Only start listening when run directly, so tests can import fakeAnswer without a server.
+if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(import.meta.filename)) {
+  server.listen(PORT, HOST, () => {
+    console.log(`Tidy Tally on http://${HOST}:${PORT}/app (mode: ${MODE})`);
+  });
+}
