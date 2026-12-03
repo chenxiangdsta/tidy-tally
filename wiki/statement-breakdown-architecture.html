@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tidy Tally: architecture plan</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <nav><a href="index.html">&larr; Wiki</a> · <a href="statement-breakdown-design.html">Design plan</a> · <a href="statement-breakdown-dev-split.html">Dev split</a></nav>
+  <h1>Tidy Tally: architecture plan</h1>
+  <p class="lede">How the product is built, how data moves, and where it runs. Product code lives in <code>statement-breakdown/</code>.</p>
+
+  <h2>Decision</h2>
+  <p>Static pages do the file parsing, the arithmetic and the display in the browser. A small local Node server (no dependencies) serves the landing page at <code>/</code> and the app at <code>/app</code>, and exposes one endpoint, <code>POST /categorise</code>. The endpoint holds the API key, calls an AI model through OpenCode Go (an OpenAI-compatible chat-completions API) to label the lines, guided by a categorisation skill folder, validates the answer, and returns it. The model only labels. All sums are computed in code. The server keeps nothing: no database, no files, no statement content in logs.</p>
+
+  <h2>Components</h2>
+<pre>Browser (static page)                       Local server (Node, no deps)            OpenCode Go model
+─────────────────────                       ────────────────────────                ────────
+parse CSV, detect columns
+keep debits, mask long digits
+cap at 500 lines
+          ── POST /categorise {lines} ──&gt;   validate request size and shape
+                                            build prompt = skill + lines  ───────&gt;  infer categories,
+                                            validate answer, fold gaps    &lt;───────   label each line id
+          &lt;── {categories, assignments} ──   return, store nothing
+group lines, sum totals
+match check, render Results
+(any failure -&gt; Error state)</pre>
+
+  <table>
+    <tr><th>Part</th><th>Responsibility</th></tr>
+    <tr><td>Landing page (<code>landing.html</code>, <code>logo.svg</code>)</td><td>The product pitch with logo and name. A "Try it" button links to <code>/app</code>. No script and no upload.</td></tr>
+    <tr><td>App page (<code>index.html</code>, <code>style.css</code>, and the scripts <code>parse.js</code>, <code>render.js</code>, <code>app.js</code>)</td><td>The four-state UI. <code>parse.js</code> reads the CSV, detects columns, masks digits and applies the 500-line cap. <code>render.js</code> groups, sums, runs the match check and draws the Results. <code>app.js</code> holds the state and wiring. State lives only in memory, so a refresh clears everything.</td></tr>
+    <tr><td>Server (<code>server.js</code>, <code>validate.js</code>)</td><td><code>server.js</code> serves a fixed list of files (<code>/</code> is <code>landing.html</code>, <code>/app</code> is <code>index.html</code>, plus the scripts, stylesheet and logo) and handles <code>POST /categorise</code>. <code>validate.js</code> holds <code>checkRequest</code> and <code>checkAnswer</code>. The server listens on <code>127.0.0.1</code> only and calls OpenCode Go with the <code>OPENCODE_API_KEY</code> environment variable as the bearer token and an <code>x-opencode-session</code> header. The key never reaches the browser.</td></tr>
+    <tr><td>Categorisation skill (<code>skills/categorisation/</code>)</td><td>One folder that is the product's categorisation brain. <code>SKILL.md</code> holds the core rules and <code>references/</code> holds the starter vocabulary, the awkward cases and worked examples. The server loads the whole folder at start and builds the system prompt from it for every call. The coding agent uses the same folder to run the fixtures and judge the grouping against the guardrail. It is versioned with the code and edited without touching code.</td></tr>
+    <tr><td>Fixtures (<code>fixtures/</code>)</td><td>Anonymised sample statements from different banks, used for testing and the 30-minute test.</td></tr>
+  </table>
+
+  <h2>Contract: <code>POST /categorise</code></h2>
+  <table>
+    <tr><th></th><th>Shape</th></tr>
+    <tr><td>Request</td><td><code>{ "lines": [ { "id": 0, "text": "KOPI CORNER", "amount": 4.80 } ] }</code>. Only merchant text, a positive debit amount and a line id are sent. Dates, balances and account details stay in the browser.</td></tr>
+    <tr><td>Response</td><td><code>{ "categories": ["Dining", "Transport"], "assignments": [ { "id": 0, "category": "Dining" } ] }</code></td></tr>
+    <tr><td>Errors</td><td>HTTP 400 for a malformed or oversized request (body limit 200 KB, more than 500 lines). HTTP 502 for a missing <code>OPENCODE_API_KEY</code>, a model failure, or an answer that cannot be validated. The page shows the Error state for any non-200.</td></tr>
+  </table>
+
+  <h2>Validation and who does the maths</h2>
+  <ul>
+    <li>The model is asked for structured output: a category list and one category per line id. <code>checkAnswer</code> in <code>validate.js</code> enforces the rules below, and <code>checkRequest</code> enforces the request limits.</li>
+    <li>The server accepts 1 to 10 categories besides "Others". Otherwise the answer is invalid and the call fails.</li>
+    <li>Any line id the model omits, repeats, invents, or assigns to an unknown category goes to "Others".</li>
+    <li>A category with fewer than 2 lines is folded into "Others". This is how the "at least 2 lines" rule is enforced in code.</li>
+    <li>The page sums every category from the original parsed amounts, never from numbers the model returns. The match check compares the parsed line count and total with the sum over all categories including Others. A mismatch is a hard Error.</li>
+    <li>Names that describe one merchant cannot be detected in code. The skill forbids them and the 3-statement test checks for them.</li>
+  </ul>
+
+  <h2>Categorisation skill contents</h2>
+  <ul>
+    <li>Categories describe purpose, with short plain names, 5 to 10 per statement.</li>
+    <li>Never name a category after a single merchant. Several cafés and a food-delivery app all belong in one Dining category (worked examples are included in <code>references/</code>).</li>
+    <li>A suggested starter vocabulary (Groceries, Dining, Transport, Shopping, Bills, Entertainment, Health, Travel). The model may deviate when the data clearly calls for it.</li>
+    <li>Rules for awkward cases: payment wallets, ATM withdrawals, fees and interest, own-account transfers, and merchants it does not recognise.</li>
+    <li>"Others" is the catch-all when unsure, instead of guessing. Every line gets exactly one category.</li>
+  </ul>
+
+  <h2>Privacy and security</h2>
+  <ul>
+    <li>Statement text leaves the device only through <code>/categorise</code>, and only after the user ticks the consent notice.</li>
+    <li>Runs of six or more digits are masked in the browser before sending. Dates, balances and the file itself are never sent.</li>
+    <li>The server logs method, path, status and line count only, never statement content. Nothing is written to disk.</li>
+    <li>The static file list is fixed, so the skill folder, the fixtures, the server source and any key file are not downloadable.</li>
+  </ul>
+
+  <h2>Hosting and run</h2>
+  <p>Local only, started with one command (<code>node statement-breakdown/server.js</code>) on port 5176 with <code>OPENCODE_API_KEY</code> set. A <code>statement-breakdown</code> entry in <code>.claude/launch.json</code> starts it for preview. There is no build step, no CDN script and no runtime dependency.</p>
+
+  <h2>Why these choices</h2>
+  <ul>
+    <li>A server instead of calling the model from the page: a key in a static page is readable by anyone who opens it.</li>
+    <li>Parsing and sums in the browser: the model sees the minimum, and totals never depend on model arithmetic.</li>
+    <li>Plain Node with no packages: the repo has no build tooling, and one endpoint does not justify a framework.</li>
+    <li>A skill folder loaded by the server at runtime, not a prompt buried in code: the same files serve the running app and the coding agent, so the rules are written once, versioned, reviewed and tested like any skill. This is the one new technique in the project.</li>
+    <li>OpenCode Go instead of a vendor SDK: it is an OpenAI-compatible endpoint the team already has a key and a working call shape for.</li>
+    <li>Small modules (<code>parse.js</code>, <code>render.js</code>, <code>app.js</code>, <code>validate.js</code>) instead of two big files: two devs can each own whole features without constant merge conflicts.</li>
+    <li>Folding bad model output into "Others" instead of failing: the user still gets a full, correct breakdown, and the Others share exposes how well the grouping worked.</li>
+  </ul>
+
+  <h2>Out of scope</h2>
+  <p>The choice of OpenCode Go model, its reasoning setting, and retry and timeout tuning are implementation details, decided when the code is written. This plan fixes only the interface above. Also out of scope: persistence, accounts, multi-file merging, PDF parsing, and hosted deployment (for example Cloudflare Workers).</p>
+
+  <h2>Files</h2>
+  <ul>
+    <li><code>statement-breakdown/landing.html</code></li>
+    <li><code>statement-breakdown/logo.svg</code></li>
+    <li><code>statement-breakdown/index.html</code></li>
+    <li><code>statement-breakdown/parse.js</code></li>
+    <li><code>statement-breakdown/render.js</code></li>
+    <li><code>statement-breakdown/app.js</code></li>
+    <li><code>statement-breakdown/style.css</code></li>
+    <li><code>statement-breakdown/server.js</code></li>
+    <li><code>statement-breakdown/validate.js</code></li>
+    <li><code>statement-breakdown/skills/categorisation/</code> (<code>SKILL.md</code> and <code>references/</code>)</li>
+    <li><code>statement-breakdown/fixtures/</code></li>
+    <li><code>.claude/launch.json</code> (new <code>statement-breakdown</code> entry)</li>
+  </ul>
+</main>
+</body>
+</html>

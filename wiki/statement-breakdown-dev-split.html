@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tidy Tally: dev split</title>
+<link rel="stylesheet" href="style.css">
+<style>h3{font-size:16px;margin:20px 0 4px}.slice{border:1px solid var(--line);border-radius:8px;padding:4px 14px 10px;margin:16px 0;background:var(--panel)}.slice h3{margin-top:10px}.slice p{margin:4px 0}</style>
+</head>
+<body>
+<main>
+  <nav><a href="index.html">&larr; Wiki</a> · <a href="statement-breakdown-design.html">Design plan</a> · <a href="statement-breakdown-architecture.html">Architecture plan</a></nav>
+  <h1>Tidy Tally: dev split</h1>
+  <p class="lede">How two devs build the product as vertical slices. The design and architecture plans are the source of truth. If a task here contradicts them, the plans win: change the plan page first, then the code.</p>
+
+  <h2>Approach</h2>
+  <p>Each slice is something a user can do, built from top to bottom: page, server and skill together. A slice is done only when it works end to end in the browser. A dev owns whole slices, not a layer, so nobody waits for the other half of a feature.</p>
+  <ul>
+    <li><b>Walking skeleton first.</b> Slice 0 gets the thinnest possible flow working end to end with the model stubbed out. Every later slice thickens it.</li>
+    <li><b>Small modules.</b> Work lands in separate files (<code>parse.js</code>, <code>render.js</code>, <code>app.js</code>, <code>validate.js</code>, the skill folder) so the two devs rarely touch the same lines. Where one file is shared, the slice says who owns which function.</li>
+    <li><b>The stub keeps both unblocked.</b> Until Slice 1 lands, <code>/categorise</code> returns every line in "Others", so Dev B can build against a valid response from day one.</li>
+    <li><b>The skill is the new thing.</b> The categorisation skill in <code>skills/categorisation/</code> is the project's "something new". It is built and tested in Slices 1 and 3, and Dev A owns it.</li>
+  </ul>
+
+  <h2>Who owns what</h2>
+  <table>
+    <tr><th>Slice</th><th>What the user can do</th><th>Owner</th></tr>
+    <tr><td>0 · Walking skeleton</td><td>Upload a simple CSV and see the total and all lines (ungrouped)</td><td>Both, together</td></tr>
+    <tr><td>1 · Grouping works</td><td>See their lines grouped into named categories by the AI</td><td>Dev A</td></tr>
+    <tr><td>2 · Any bank's CSV</td><td>Upload statements from different banks, and get a clear message when it fails</td><td>Dev B</td></tr>
+    <tr><td>3 · Grouping you can trust</td><td>Get sensible, purpose-based categories with a small Others share</td><td>Dev A</td></tr>
+    <tr><td>4 · Numbers you can trust and use</td><td>See totals that provably match, and use the page on a phone or keyboard</td><td>Dev B</td></tr>
+    <tr><td>5 · Landing and brand</td><td>Arrive at a landing page with the name and logo, and open the app from it</td><td>Dev B</td></tr>
+    <tr><td>6 · Release check</td><td>The finished product, tested on real statements</td><td>Both, together</td></tr>
+  </table>
+  <p>Order: Slice 0 together, then Slices 1 and 2 in parallel, then Slices 3 and 4 in parallel, then Slice 5 (Dev B) while Dev A finishes Slice 3, then Slice 6 together.</p>
+
+  <h2>Slice 0 · Walking skeleton (both, together)</h2>
+  <div class="slice">
+    <p><b>User can:</b> tick the notice, upload a simple CSV (date, description, signed amount), and see the total spent and every debit line.</p>
+    <p><b>Contract:</b> agree <code>POST /categorise</code> exactly as written in the architecture plan before splitting up.</p>
+    <p><b>Server:</b> <code>server.js</code> serves <code>/app</code>, <code>style.css</code> and the scripts from a fixed file list and listens on <code>127.0.0.1:5176</code>. <code>/categorise</code> is a stub that returns every line id in "Others". <code>validate.js</code> exists with empty <code>checkRequest</code> and <code>checkAnswer</code>.</p>
+    <p><b>Page:</b> the four states with minimal styling (<code>index.html</code>, <code>app.js</code>), <code>parse.js</code> for one fixed column layout, and <code>render.js</code> showing the total and the Others list. Design tokens in <code>style.css</code> from the start.</p>
+    <p><b>Launch:</b> add the <code>statement-breakdown</code> entry to <code>.claude/launch.json</code> (node, port 5176).</p>
+    <p><b>Done when:</b> a small hand-written CSV goes through the real page and the stub, and the Results state shows the correct total.</p>
+  </div>
+
+  <h2>Slice 1 · Grouping works (Dev A)</h2>
+  <div class="slice">
+    <p><b>User can:</b> see their lines grouped into named categories, sorted by amount, each with a total, a share and a bar.</p>
+    <p><b>Server:</b> replace the stub with a real OpenCode Go call using <code>OPENCODE_API_KEY</code> and the <code>x-opencode-session</code> header. A missing key returns 502. Build the system prompt from the skill folder. Choose the model, reasoning setting, retry and timeout here. Implement <code>checkAnswer</code>: 1 to 10 categories besides "Others", and omitted, repeated, invented or unknown ids fall into "Others". Unit tests in plain Node cover each rule with hand-written bad answers.</p>
+    <p><b>Skill:</b> <code>skills/categorisation/SKILL.md</code> version 1 with the core rules: purpose-based names, 5 to 10 categories, never a merchant-named category, "Others" when unsure, every line gets exactly one category.</p>
+    <p><b>Page:</b> in <code>render.js</code>, category rows with name, total, share to one decimal and a thin neutral share bar, sorted by amount, with "Others" last. Expandable line lists. Sums come from the parsed amounts, never from model numbers.</p>
+    <p><b>Done when:</b> a real statement shows at least 3 sensibly named categories on screen, and a deliberately broken model answer ends up in "Others" instead of crashing.</p>
+  </div>
+
+  <h2>Slice 2 · Any bank's CSV (Dev B)</h2>
+  <div class="slice">
+    <p><b>User can:</b> upload CSVs from different banks, and get a plain message with a way back when something is wrong.</p>
+    <p><b>Page:</b> in <code>parse.js</code>, quoted fields and header detection by synonyms, including separate Debit and Credit columns and signed amounts. Credits sum into "Money in". Digit runs of six or more are masked before sending. Error state with "Back to start" (which returns to Ready with the notice unticked) for an unreadable file, a file with no debits, and a file over 500 debit lines, each with a plain message. The Processing state locks the picker and button.</p>
+    <p><b>Server:</b> implement <code>checkRequest</code> in <code>validate.js</code>: reject bodies over 200 KB, more than 500 lines and malformed shapes with 400. Logs show method, path, status and line count only.</p>
+    <p><b>Done when:</b> test CSVs in <code>tests/</code> covering every layout and error path pass, the browser's network tab shows no dates, balances or long digit runs in the request, and the server log shows no merchant text.</p>
+  </div>
+
+  <h2>Slice 3 · Grouping you can trust (Dev A)</h2>
+  <div class="slice">
+    <p><b>User can:</b> get categories that describe what the money was for, with a small Others share, on statements from different banks.</p>
+    <p><b>Skill:</b> grow the skill to its full contents: <code>references/</code> with the starter vocabulary, the awkward cases (payment wallets, ATM withdrawals, fees and interest, own-account transfers, unknown merchants) and worked examples, such as several cafés and a food-delivery app all landing in Dining.</p>
+    <p><b>Server:</b> in <code>checkAnswer</code>, fold any category with fewer than 2 lines into "Others", with tests.</p>
+    <p><b>Fixtures:</b> <code>fixtures/</code> with 3 anonymised statements from different banks, including one with separate Debit and Credit columns. A small script runs each through <code>/categorise</code> and prints the Others share by amount and the category names.</p>
+    <p><b>Done when:</b> on all 3 fixtures Others is at most 25% of spend and no category is named after one merchant. If not, revise the skill and run again.</p>
+  </div>
+
+  <h2>Slice 4 · Numbers you can trust and use (Dev B)</h2>
+  <div class="slice">
+    <p><b>User can:</b> see that the totals match the statement, find every ungrouped line, and use the page comfortably on a phone or by keyboard.</p>
+    <p><b>Page:</b> the match check in <code>render.js</code> (the line "N lines · $X · matches your statement"); a mismatch goes to the Error state. Date range, "Money in" as a smaller figure, "Others" always last and expanded by default, and "Start over". Responsive at phone width with no sideways scrolling. Visible keyboard focus. Expandable categories work from the keyboard and announce whether they are open. The spinner and the results are announced to screen readers.</p>
+    <p><b>Done when:</b> the check passes on the Slice 3 fixtures, a test with a deliberately broken response lands in Error, the share column adds to 100%, and the whole flow can be completed with the keyboard only at 400px wide.</p>
+  </div>
+
+  <h2>Slice 5 · Landing and brand (Dev B)</h2>
+  <div class="slice">
+    <p><b>User can:</b> arrive at a landing page that shows the Tidy Tally name and logo, and open the app from it.</p>
+    <p><b>Page:</b> <code>logo.svg</code> (three stacked bars in the slate colour) and <code>landing.html</code> with the logo and name, a one-line pitch, three "how it works" steps, a privacy line and a "Try it" button linking to <code>/app</code>. The app header uses the same logo and the same design tokens.</p>
+    <p><b>Server:</b> route <code>/</code> to <code>landing.html</code> and add <code>logo.svg</code> to the fixed file list.</p>
+    <p><b>Done when:</b> <code>/</code> shows the landing page matching the mockup in the design plan, "Try it" opens the app, and it works at phone width.</p>
+  </div>
+
+  <h2>Slice 6 · Release check (both, together)</h2>
+  <div class="slice">
+    <p><b>Do:</b> run the 30-minute test from the design plan on the 3 statements with a real user. Fix what it finds. Then update any wiki page whose plan shipped differently, editing the page and removing the superseded text.</p>
+    <p><b>Record:</b> write the result on the design plan's success section only after the test has actually been run.</p>
+    <p><b>Done when:</b> the pass mark and the 25% Others guardrail are met, or the skill has been revised until they are.</p>
+  </div>
+
+  <h2>Out of scope</h2>
+  <p>The presentation and the demo video are not part of this plan. They come after the product is final.</p>
+
+  <h2>Run</h2>
+<pre>$env:OPENCODE_API_KEY = "your-key"
+node statement-breakdown/server.js</pre>
+  <p>Open <code>http://localhost:5176</code>. There is no build step, no package install and no CDN script.</p>
+</main>
+</body>
+</html>

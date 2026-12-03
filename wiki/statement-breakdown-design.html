@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tidy Tally: design plan</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <nav><a href="index.html">&larr; Wiki</a> · <a href="statement-breakdown-architecture.html">Architecture plan</a> · <a href="statement-breakdown-dev-split.html">Dev split</a></nav>
+  <h1>Tidy Tally: design plan</h1>
+  <p class="lede">What the user sees and does. Helps someone who manages their own money see where it went this month, grouped clearly, from one uploaded bank statement.</p>
+
+  <h2>Decision</h2>
+  <p>Tidy Tally is a landing page plus one app page. The landing page introduces the product and opens the app. The app page has four states: Ready, Processing, Results and Error. The user ticks a privacy notice, picks one CSV bank statement, and gets total spending plus spending per category. An AI model infers the categories from the statement itself. The user never types, edits or re-categorises anything.</p>
+
+  <h2>Brand</h2>
+  <p>The product is called <b>Tidy Tally</b>. The logo is a wordmark beside a mark of three stacked horizontal bars of different lengths, in the product's slate colour. It echoes the share bars on the results page. It is a single inline-drawable SVG with no image files.</p>
+  <div class="mocks"><div class="mock"><p class="cap">Logo</p><div class="brand"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="2" y="3" width="18" height="4" rx="2" fill="#4a5b7f"/><rect x="2" y="9" width="12" height="4" rx="2" fill="#4a5b7f"/><rect x="2" y="15" width="7" height="4" rx="2" fill="#4a5b7f"/></svg><b>Tidy Tally</b></div><p class="sub">See where your money went, grouped for you.</p></div></div>
+
+  <h2>Preliminary visual</h2>
+  <p>The landing page and the four states of the app page. The figures are example data, not a real statement. The product uses one neutral slate colour with no bright highlighting.</p>
+  <div class="mocks">
+    <div class="mock">
+      <p class="cap">0 · Landing page (/)</p>
+      <div class="brand"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="2" y="3" width="18" height="4" rx="2" fill="#4a5b7f"/><rect x="2" y="9" width="12" height="4" rx="2" fill="#4a5b7f"/><rect x="2" y="15" width="7" height="4" rx="2" fill="#4a5b7f"/></svg><b>Tidy Tally</b></div>
+      <div class="hero">See where your money went this month, grouped for you.</div>
+      <p class="sub">Upload one bank statement. No typing, no setup.</p>
+      <ul class="steps"><li>1 · Upload a CSV statement</li><li>2 · We group every line by purpose</li><li>3 · See your spending per category</li></ul>
+      <p class="sub">Your statement is processed once and never stored.</p>
+      <span class="btn pri">Try it</span>
+    </div>
+    <div class="mock">
+      <p class="cap">1 · Ready</p>
+      <div class="brand"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="2" y="3" width="18" height="4" rx="2" fill="#4a5b7f"/><rect x="2" y="9" width="12" height="4" rx="2" fill="#4a5b7f"/><rect x="2" y="15" width="7" height="4" rx="2" fill="#4a5b7f"/></svg><b>Tidy Tally</b></div>
+      <p class="sub">See where your money went, grouped for you.</p>
+      <div class="box chk"><i class="on"></i><span>I understand the merchant text and amounts from my statement are sent to an AI service to be grouped. Nothing is stored. Account numbers and names are not sent.</span></div>
+      <div class="box"><span class="tag">CSV</span> statement-nov.csv</div>
+      <span class="btn pri">Upload and group</span>
+    </div>
+    <div class="mock">
+      <p class="cap">2 · Processing</p>
+      <div class="brand"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="2" y="3" width="18" height="4" rx="2" fill="#4a5b7f"/><rect x="2" y="9" width="12" height="4" rx="2" fill="#4a5b7f"/><rect x="2" y="15" width="7" height="4" rx="2" fill="#4a5b7f"/></svg><b>Tidy Tally</b></div>
+      <div class="ring"></div>
+      <p class="mid">Grouping your spending…</p>
+      <span class="btn dis">Upload and group</span>
+    </div>
+    <div class="mock">
+      <p class="cap">3 · Results</p>
+      <p class="sub">1 Nov 2026 – 30 Nov 2026</p>
+      <div class="big num">$2,314.60</div>
+      <p class="sub" style="margin-bottom:2px">spent · money in $3,200.00</p>
+      <p class="chk-line">47 lines · $2,314.60 · matches your statement</p>
+      <div><div class="row"><b>Dining</b><span class="num">$612.40 · 26.5%</span></div><div class="track"><div class="fill" style="width:26.5%"></div></div>
+        <ul class="lines"><li><span>04 Nov · KOPI CORNER</span><span class="num">$4.80</span></li><li><span>06 Nov · NOODLE HOUSE</span><span class="num">$12.50</span></li><li><span>… 12 more lines</span><span></span></li></ul></div>
+      <div class="row"><b>Groceries</b><span class="num">$540.10 · 23.3%</span></div><div class="track"><div class="fill" style="width:23.3%"></div></div>
+      <div class="row"><b>Bills</b><span class="num">$402.80 · 17.4%</span></div><div class="track"><div class="fill" style="width:17.4%"></div></div>
+      <div class="row"><b>Transport</b><span class="num">$301.25 · 13.0%</span></div><div class="track"><div class="fill" style="width:13%"></div></div>
+      <div class="row"><b>Shopping</b><span class="num">$288.90 · 12.5%</span></div><div class="track"><div class="fill" style="width:12.5%"></div></div>
+      <div class="oth"><div class="row"><b>Others</b><span class="num">$169.15 · 7.3%</span></div><div class="track"><div class="fill" style="width:7.3%"></div></div>
+        <ul class="lines"><li><span>09 Nov · FAST TRANSFER</span><span class="num">$120.00</span></li><li><span>14 Nov · KR8 TRADING</span><span class="num">$24.15</span></li><li><span>20 Nov · ATM CASH</span><span class="num">$15.00</span></li><li><span>22 Nov · SQ *7731</span><span class="num">$10.00</span></li></ul></div>
+      <span class="btn">Start over</span>
+    </div>
+    <div class="mock">
+      <p class="cap">4 · Error</p>
+      <div class="brand"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="2" y="3" width="18" height="4" rx="2" fill="#4a5b7f"/><rect x="2" y="9" width="12" height="4" rx="2" fill="#4a5b7f"/><rect x="2" y="15" width="7" height="4" rx="2" fill="#4a5b7f"/></svg><b>Tidy Tally</b></div>
+      <div class="box err">We could not read this file. Check that it is a CSV export with a date, a description and an amount for each line, then try again.</div>
+      <span class="btn pri">Back to start</span>
+    </div>
+  </div>
+
+  <h2>User flow</h2>
+  <table>
+    <tr><th>State</th><th>Behaviour</th></tr>
+    <tr><td>Landing</td><td>The page at <code>/</code>. It shows the logo and name, a one-line pitch, three "how it works" steps (upload, group, see), a privacy line, and a "Try it" button that opens the app at <code>/app</code>. It has no upload of its own.</td></tr>
+    <tr><td>Ready</td><td>The app opens here. A privacy notice sits above the file picker with a tick-box. The picker and the upload button stay disabled until the box is ticked. Only <code>.csv</code> files can be chosen.</td></tr>
+    <tr><td>Processing</td><td>The user picks one file and presses "Upload and group". A spinner shows "Grouping your spending…". The picker and button are locked until the result or an error arrives.</td></tr>
+    <tr><td>Results</td><td>Top to bottom: the statement's date range, the total spent, "Money in" as a smaller secondary figure, a one-line match check, the categories, Others, and a "Start over" button.</td></tr>
+    <tr><td>Error</td><td>A short plain message and a "Back to start" button. No technical detail and no partial results. "Back to start" returns to Ready with the notice unticked.</td></tr>
+  </table>
+
+  <h2>Results page rules</h2>
+  <ul>
+    <li><b>Spending</b> counts debits only. Credits (salary, refunds) are summed into one "Money in" figure shown outside the categories. Transfers between the user's own accounts are not detected and land in Others, where they are visible.</li>
+    <li><b>Categories</b> are sorted by amount, highest first. Each row shows the name, the total, the share of spending to one decimal place, and a thin share bar in a single neutral colour. Each category expands to list its lines (date, merchant, amount).</li>
+    <li><b>Category names</b> describe what the money was for, such as Dining or Transport. A category is never named after one merchant, and each holds at least 2 lines.</li>
+    <li><b>Others</b> is always last and is expanded by default, so ungrouped lines cannot be missed. Every line that could not be grouped appears there.</li>
+    <li><b>Match check</b>: the line under the total reads "N lines · $X · matches your statement". The count and sum come from the parsed file and are compared with the sum of the category totals. If they differ, the user gets the Error state and never sees wrong numbers.</li>
+    <li><b>Period</b> is the whole file. The page shows its first and last dates. There is no month picker.</li>
+  </ul>
+
+  <h2>Input rules</h2>
+  <ul>
+    <li>One CSV file per upload. Multiple files, PDF, OFX and QIF are not accepted and show the Error state.</li>
+    <li>The page finds the date, description and amount columns from their header names, including files with separate Debit and Credit columns. A single signed amount column is read as negative for debits. If the columns cannot be identified, the Error state appears.</li>
+    <li>Up to 500 debit lines. A larger file shows the Error state with a message saying the file is too large.</li>
+    <li>Before upload, runs of six or more digits in the description (account and card numbers) are masked, so they are not sent.</li>
+  </ul>
+
+  <h2>Success measure</h2>
+  <ul>
+    <li><b>Metric:</b> the number of places the user must look to see spend per category. Today it is one per spend, so roughly 40 to 100 a month.</li>
+    <li><b>Target:</b> 1, the results page. The user reads every category total from one screen without opening any category.</li>
+    <li><b>Must not get worse:</b> Others holds no more than 25% of total spend, measured by amount.</li>
+    <li><b>Test:</b> a 30-minute check on 3 anonymised statements from different banks. Pass means the user sees clearly named categories for the month from only an upload, and the guardrail holds. If a statement breaks the guardrail, the categorisation guide is revised first.</li>
+  </ul>
+
+  <h2>Why these choices</h2>
+  <ul>
+    <li>A landing page plus one app page with four states instead of several screens: it maps one-to-one to the walkthrough and needs no routing or stored state.</li>
+    <li>Inferred categories instead of a fixed list: the user wants the model to reason about purpose. A fixed list would also miss unusual spending.</li>
+    <li>Others expanded by default instead of hidden: the brief requires that no line is silently dropped.</li>
+    <li>A consent tick-box before upload: statement text leaves the device, and the trade-off is the riskiest part of the bet.</li>
+    <li>CSV only, one file: PDF layouts differ by bank, and one statement is enough to test the riskiest bet.</li>
+  </ul>
+
+  <h2>Out of scope</h2>
+  <p>Previous-month comparisons and outliers, bright colour highlighting of discrepancies, manual editing or re-categorising of lines, multi-file merging, a month picker, PDF input, and saving results between visits. Which AI model is used and how it is tuned is an implementation detail, covered by the architecture plan only as far as the interface.</p>
+
+  <h2>Files</h2>
+  <ul>
+    <li><code>statement-breakdown/landing.html</code> (landing page)</li>
+    <li><code>statement-breakdown/logo.svg</code> (logo mark)</li>
+    <li><code>statement-breakdown/index.html</code> (the app page and its four states)</li>
+    <li><code>statement-breakdown/style.css</code></li>
+  </ul>
+</main>
+</body>
+</html>
