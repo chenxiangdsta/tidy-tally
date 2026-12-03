@@ -56,5 +56,7 @@ node --test statement-breakdown/
 | `statement-breakdown/server.js`, `validate.js`, `*.test.js` | Server, stub, request and answer checks, and their tests | Dev A |
 | `statement-breakdown/index.html`, `style.css`, `app.js`, `parse.js`, `render.js` | The app page | Dev B |
 | `statement-breakdown/samples/` | Small hand-written CSVs for trying the app | Both |
+| `statement-breakdown/skills/categorisation/` | The categorisation skill: the model's system prompt. `CHECKING.md` says how to test it | Dev A |
+| `statement-breakdown/fixtures/` | Three synthetic statements in different bank layouts, and `check.mjs`, which runs them through the real model and checks Others stays at or under 25% | Dev A |
 
 Real statements go in `statement-breakdown/fixtures/private/`, which git ignores. Never commit a real statement: this repo is public.
