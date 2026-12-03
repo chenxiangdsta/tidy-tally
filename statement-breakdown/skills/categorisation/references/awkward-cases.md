@@ -4,9 +4,10 @@ Bank statement text is messy. Use these rules for the lines that are not obvious
 
 ## Payment wallets and super-apps
 
-`GRAB`, `GOJEK`, `SHOPEE PAY`, `PAYLAH`, `PAYPAL`, `APPLE.COM/BILL`, `GOOGLE`.
+`GRAB`, `SHOPEE PAY`, `PAYLAH`, `PAYPAL`, `APPLE.COM/BILL`, `GOOGLE`.
 
 - When the text says what was bought, use that: `GRAB RIDE` and `GRABCAR` go in Transport. `GRABFOOD` goes in Dining. `GRABMART` goes in Groceries. `PAYPAL *NETFLIX` goes in Entertainment.
+- `GOJEK` and `COMFORTDELGRO` are ride and taxi services, not wallets. They go in Transport even with no other text.
 - When it does not (plain `GRAB`, `PAYPAL`, `SHOPEEPAY TOPUP`), use `Others`. Do not guess.
 - A wallet **top-up** is moving money, not spending on a purpose. It goes in `Others`.
 
