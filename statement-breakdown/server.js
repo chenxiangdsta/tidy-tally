@@ -70,7 +70,7 @@ function parseReply(content) {
   }
 }
 
-async function callOnce(lines, { fetchImpl, key, jsonMode, timeoutMs, session }) {
+async function callOnce(lines, { fetchImpl, key, jsonMode, signal, session }) {
   const body = {
     model: LLM_MODEL,
     messages: [
@@ -90,7 +90,7 @@ async function callOnce(lines, { fetchImpl, key, jsonMode, timeoutMs, session })
         "user-agent": USER_AGENT,
       },
       body: JSON.stringify(body),
-      signal: AbortSignal.timeout(timeoutMs),
+      signal,
     });
   } catch (e) {
     // Timeouts are not retried: the user would wait twice as long for the same likely outcome.
@@ -117,13 +117,17 @@ export async function callModel(lines, opts = {}) {
     fetchImpl: opts.fetchImpl || fetch,
     key: opts.key ?? KEY,
     jsonMode: opts.jsonMode ?? LLM_JSON_MODE,
-    timeoutMs: opts.timeoutMs ?? LLM_TIMEOUT_MS,
+    // ONE deadline for both attempts, so the whole call finishes or fails inside LLM_TIMEOUT_MS
+    // and the page's 150 s abort stays a real safety net. Last time each try got its own
+    // 120 s, worst case 240 s, customer already gone home liao.
+    signal: AbortSignal.timeout(opts.timeoutMs ?? LLM_TIMEOUT_MS),
     session: crypto.randomUUID(), // one session per statement, shared by its retry
   };
   try {
     return await callOnce(lines, o);
   } catch (e) {
     if (!(e instanceof ModelError) || !e.retryable) throw e;
+    if (o.signal.aborted) throw new ModelError("timed out", false); // no time left for a retry
     return await callOnce(lines, o);
   }
 }
