@@ -77,7 +77,7 @@
   <h2>Phase 2 · Dev B: in the browser</h2>
   <div class="task own">
     <h3>Decisions Dev B owns</h3>
-    <p><b>Decide alone:</b> how parsing works as long as it stays in the browser (header-synonym rules, date and amount formats, hand-written parser or a small vendored library with no CDN and no build step), how the page code is structured and tested, and how the UI is built to match the design plan's mockup.</p>
+    <p><b>Decide alone:</b> how parsing works as long as it stays in the browser (date and amount formats, hand-written parser or a small vendored library with no CDN and no build step; header synonyms and Debit/Credit columns are deferred to a later extension), how the page code is structured and tested, and how the UI is built to match the design plan's mockup.</p>
     <p><b>Joint decision, plans updated first:</b> using an AI model for parsing or anything else (it needs a server endpoint to keep the key secret and sends new data off the device, so the consent notice changes), accepting new upload types such as PDFs or images, and changes to what the user sees beyond the design plan.</p>
   </div>
   <div class="task">
@@ -108,7 +108,7 @@
 
   <h2>Phase 3 · Connect and release (both, together)</h2>
   <div class="task">
-    <p><b>Connect:</b> run Dev B's page against Dev A's real endpoint and push all 3 fixtures through the page. Fix contract mismatches together.</p>
+    <p><b>Connect:</b> run Dev B's page against Dev A's real endpoint and push all 3 fixtures through the page. The page reads one layout, so for this step each fixture is reshaped to <code>date,description,amount</code> with the same lines (Dev A's raw fixtures stay as they are). Fix contract mismatches together.</p>
     <p><b>Test:</b> run the 30-minute test from the design plan on the 3 statements with a real user, and fix what it finds. Write the result on the design plan's success section only after the test has actually been run.</p>
     <p><b>Wiki:</b> update any plan page that shipped differently, removing the superseded text.</p>
     <p><b>Done when:</b> the pass mark and the 25% Others guardrail are met.</p>
