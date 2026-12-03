@@ -1,0 +1,10 @@
+{
+  "categories": ["Dining", "Transport"],
+  "assignments": [
+    { "id": 0, "category": "Dining" },
+    { "id": 1, "category": "Dining" },
+    { "id": 2, "category": "Transport" },
+    { "id": 3, "category": "Transport" },
+    { "id": 4, "category": "Others" }
+  ]
+}

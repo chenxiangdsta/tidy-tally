@@ -1,0 +1,9 @@
+{
+  "lines": [
+    { "id": 0, "text": "KOPI CORNER", "amount": 4.8 },
+    { "id": 1, "text": "NOODLE HOUSE", "amount": 12.5 },
+    { "id": 2, "text": "BUS/MRT ######", "amount": 2.17 },
+    { "id": 3, "text": "GRAB RIDE", "amount": 14.6 },
+    { "id": 4, "text": "KR8 TRADING", "amount": 24.15 }
+  ]
+}
