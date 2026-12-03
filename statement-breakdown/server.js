@@ -3,7 +3,7 @@
 // Aiyo, Phase 1 only got stub lah, the real OpenCode Go call comes in task A2.
 
 import http from "node:http";
-import { readFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
 import { checkRequest, checkAnswer, maskDigits } from "./validate.js";
 
@@ -27,6 +27,22 @@ const STATUS = { bad_request: 400, too_large: 400, no_key: 502, model_failed: 50
 // Mode: TIDY_STUB wins. Otherwise real when a key is set, fake when not.
 const KEY = process.env.OPENCODE_API_KEY || "";
 const MODE = process.env.TIDY_STUB || (KEY ? "real" : "fake");
+
+/**
+ * The categorisation skill is the model's whole system prompt: SKILL.md (without its
+ * frontmatter, which is for humans and agents) followed by every references/*.md in
+ * name order. Read once at start, so editing the skill means restarting the server.
+ */
+export async function loadSkill(dir = path.join(DIR, "skills", "categorisation")) {
+  const skill = await readFile(path.join(dir, "SKILL.md"), "utf8");
+  const body = skill.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, "").trim();
+  const refDir = path.join(dir, "references");
+  const names = (await readdir(refDir)).filter((n) => n.endsWith(".md")).sort();
+  const refs = await Promise.all(names.map((n) => readFile(path.join(refDir, n), "utf8")));
+  return [body, ...refs.map((r) => r.trim())].join("\n\n---\n\n");
+}
+
+export const SKILL_PROMPT = await loadSkill();
 
 function send(res, status, body, type = "application/json") {
   res.writeHead(status, { "content-type": type, "cache-control": "no-store" });
