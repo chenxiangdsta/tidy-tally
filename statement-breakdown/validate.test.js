@@ -1,7 +1,7 @@
 // Run: node --test statement-breakdown/
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { checkRequest, maskDigits } from "./validate.js";
+import { checkRequest, maskDigits, checkAnswer } from "./validate.js";
 
 const line = (id, text = "KOPI CORNER", amount = 4.8) => ({ id, text, amount });
 const ok = (lines) => ({ lines });
@@ -54,4 +54,57 @@ test("maskDigits hides runs of six or more digits only", () => {
   assert.equal(maskDigits("TRANSFER 1234567890 J TAN"), "TRANSFER ########## J TAN");
   assert.equal(maskDigits("SHOP 12345 #7731"), "SHOP 12345 #7731");
   assert.equal(maskDigits("BUS/MRT ######"), "BUS/MRT ######");
+});
+
+// ---- checkAnswer (task A3) ----
+const L = (n) => Array.from({ length: n }, (_, i) => ({ id: i, text: `M${i}`, amount: 1 }));
+const ans = (categories, pairs) => ({ categories, assignments: pairs.map(([id, category]) => ({ id, category })) });
+const cats = (r) => r.assignments.map((a) => a.category);
+
+test("checkAnswer passes a good answer through", () => {
+  const r = checkAnswer(L(4), ans(["Dining", "Transport"], [[0, "Dining"], [1, "Dining"], [2, "Transport"], [3, "Transport"]]));
+  assert.deepEqual(r.categories, ["Dining", "Transport"]);
+  assert.deepEqual(cats(r), ["Dining", "Dining", "Transport", "Transport"]);
+});
+
+test("checkAnswer fails only on wrong shape or more than 10 categories", () => {
+  for (const bad of [null, "x", [], {}, { categories: [] }, { assignments: [] }, { categories: "x", assignments: [] }]) {
+    assert.equal(checkAnswer(L(2), bad), "model_failed", JSON.stringify(bad));
+  }
+  const eleven = Array.from({ length: 11 }, (_, i) => `C${i}`);
+  assert.equal(checkAnswer(L(2), ans(eleven, [])), "model_failed");
+  assert.notEqual(checkAnswer(L(2), ans(eleven.slice(0, 10), [])), "model_failed");
+});
+
+test("checkAnswer accepts zero categories: everything in Others", () => {
+  const r = checkAnswer(L(3), ans([], []));
+  assert.deepEqual(r.categories, []);
+  assert.deepEqual(cats(r), ["Others", "Others", "Others"]);
+});
+
+test("missing, repeated, invented and unknown-category ids", () => {
+  const r = checkAnswer(L(6), ans(["Dining"], [
+    [0, "Dining"], [1, "Dining"], [5, "Dining"], // good
+    [2, "Dining"], [2, "Dining"], // repeated -> Others
+    [3, "Groceries"], // unknown category -> Others
+    [99, "Dining"], ["0", "Dining"], // invented ids, ignored
+    // id 4 missing -> Others
+  ]));
+  assert.deepEqual(cats(r), ["Dining", "Dining", "Others", "Others", "Others", "Dining"]);
+  assert.equal(r.assignments.length, 6);
+});
+
+test("categories with fewer than 2 lines fold into Others, and unused ones are dropped", () => {
+  const r = checkAnswer(L(4), ans(["Dining", "Travel", "Health"], [[0, "Dining"], [1, "Dining"], [2, "Travel"], [3, "Others"]]));
+  assert.deepEqual(r.categories, ["Dining"]);
+  assert.deepEqual(cats(r), ["Dining", "Dining", "Others", "Others"]);
+});
+
+test("names are trimmed, capped at 30 chars, case-merged, and 'others' is never listed", () => {
+  const long = "A very long category name that goes on";
+  const r = checkAnswer(L(6), ans(["  Dining ", "dining", "OTHERS", long], [
+    [0, "dining"], [1, " DINING"], [2, long], [3, long], [4, "others"], [5, "Others"],
+  ]));
+  assert.deepEqual(r.categories, ["Dining", long.slice(0, 30).trim()]);
+  assert.deepEqual(cats(r), ["Dining", "Dining", long.slice(0, 30).trim(), long.slice(0, 30).trim(), "Others", "Others"]);
 });
