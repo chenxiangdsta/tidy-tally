@@ -2,10 +2,13 @@
 // State lives in memory only, a refresh clears everything. Dev B owns this from Phase 2.
 
 import { parseCsv, toRequest } from "./parse.js";
-import { summarise, renderResults } from "./render.js";
+import { summarise, renderResults, resultsAnnouncement } from "./render.js";
 
 const $ = (id) => document.getElementById(id);
 const STATES = ["ready", "processing", "results", "error"];
+// Where keyboard focus goes when a state appears, so screen-reader and keyboard users
+// land on the new content instead of on a control that just vanished or got disabled.
+const FOCUS = { ready: "title", processing: "processing-msg", results: "results-heading", error: "error-message" };
 
 // Longer than the server's own model timeout (120 s in Dev A's call), so a slow but
 // successful answer is never cut off here. Revisit if Dev A changes theirs.
@@ -27,8 +30,9 @@ let busy = false; // true from the moment an upload starts until it ends
 const fail = (code) => Object.assign(new Error(code), { code });
 
 // Processing keeps the Ready controls on screen (disabled), under the spinner.
-function show(name) {
+function show(name, moveFocus = true) {
   for (const s of STATES) $(s).hidden = !(s === name || (s === "ready" && name === "processing"));
+  if (moveFocus) $(FOCUS[name]).focus();
 }
 
 function updateControls() {
@@ -38,12 +42,14 @@ function updateControls() {
   $("upload").disabled = busy || !consented || !$("file").files.length;
 }
 
-function reset() {
+// Focus only moves on a return to Ready, not on the first page load.
+function reset(moveFocus = true) {
   busy = false;
   $("consent").checked = false;
   $("file").value = "";
+  $("status").textContent = "";
   updateControls();
-  show("ready");
+  show("ready", moveFocus);
 }
 
 async function send(lines, signal) {
@@ -82,6 +88,7 @@ async function upload() {
     const summary = summarise(parsed.lines, answer);
     if (!summary.matches) throw fail("mismatch");
     renderResults($("results-body"), summary, parsed.moneyInCents, parsed.range);
+    $("status").textContent = resultsAnnouncement(summary);
     show("results");
   } catch (e) {
     $("error-message").textContent = MESSAGES[e.code] || MESSAGES.default;
@@ -95,6 +102,6 @@ async function upload() {
 $("consent").addEventListener("change", updateControls);
 $("file").addEventListener("change", updateControls);
 $("upload").addEventListener("click", upload);
-$("back").addEventListener("click", reset);
-$("again").addEventListener("click", reset);
-reset();
+$("back").addEventListener("click", () => reset());
+$("again").addEventListener("click", () => reset());
+reset(false);

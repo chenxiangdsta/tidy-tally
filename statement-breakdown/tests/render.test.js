@@ -1,7 +1,7 @@
 // B3 tests for the pure parts of render.js (no DOM). Run with: node --test
 import test from "node:test";
 import assert from "node:assert/strict";
-import { money, formatDay, formatRange, formatShare, shareTenths, summarise } from "../render.js";
+import { money, formatDay, formatRange, formatShare, shareTenths, summarise, resultsAnnouncement } from "../render.js";
 
 const line = (id, cents, date = "2026-11-02", text = `SHOP ${id}`) => ({ id, date, text, cents });
 const answer = (pairs) => ({
@@ -49,6 +49,24 @@ test("shareTenths: always adds to 1000 on awkward data", () => {
     const total = cents.reduce((a, b) => a + b, 0);
     assert.equal(shareTenths(cents, total).reduce((a, b) => a + b, 0), 1000, JSON.stringify(cents));
   }
+});
+
+// ---------- screen-reader summary ----------
+
+test("resultsAnnouncement: one plain sentence group for the live region", () => {
+  const two = lines.slice(0, 3);
+  const s = summarise(two, answer([[0, "Dining"], [1, "Dining"], [2, "Others"]]));
+  assert.equal(
+    resultsAnnouncement(s),
+    "Results ready. $19.47 spent across 1 category and Others. 3 lines, matches your statement.",
+  );
+  const all = summarise(two, answer([[0, "A"], [1, "B"], [2, "A"]]));
+  assert.equal(
+    resultsAnnouncement(all),
+    "Results ready. $19.47 spent across 2 categories. 3 lines, matches your statement.",
+  );
+  const onlyOthers = summarise(two, answer([[0, "Others"], [1, "Others"], [2, "Others"]]));
+  assert.match(resultsAnnouncement(onlyOthers), /all in Others/);
 });
 
 // ---------- summarise ----------
