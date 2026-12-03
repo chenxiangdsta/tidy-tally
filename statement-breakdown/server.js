@@ -30,7 +30,7 @@ const MODE = process.env.TIDY_STUB || (KEY ? "real" : "fake");
 
 // OpenCode Go, OpenAI-compatible. Model, timeout and retry are Dev A's call (see the dev split).
 const LLM_URL = "https://opencode.ai/inference/go/openai/v1/chat/completions";
-const LLM_MODEL = "deepseek-v4.1-flash";
+export const LLM_MODEL = "deepseek-v4.1-flash";
 // 500 lines (the contract maximum) took about 70 s in testing; 30 s timed out. 120 s leaves headroom.
 const LLM_TIMEOUT_MS = 120_000;
 const LLM_JSON_MODE = true; // A2 probe: OpenCode Go accepted response_format json_object with this model
@@ -70,11 +70,11 @@ function parseReply(content) {
   }
 }
 
-async function callOnce(lines, { fetchImpl, key, jsonMode, timeoutMs, session }) {
+async function callOnce(lines, { fetchImpl, key, jsonMode, timeoutMs, session, systemPrompt }) {
   const body = {
     model: LLM_MODEL,
     messages: [
-      { role: "system", content: SKILL_PROMPT },
+      { role: "system", content: systemPrompt },
       { role: "user", content: JSON.stringify(lines) },
     ],
   };
@@ -114,6 +114,7 @@ async function callOnce(lines, { fetchImpl, key, jsonMode, timeoutMs, session })
  */
 export async function callModel(lines, opts = {}) {
   const o = {
+    systemPrompt: opts.systemPrompt ?? SKILL_PROMPT, // evals pass other skill versions here
     fetchImpl: opts.fetchImpl || fetch,
     key: opts.key ?? KEY,
     jsonMode: opts.jsonMode ?? LLM_JSON_MODE,
