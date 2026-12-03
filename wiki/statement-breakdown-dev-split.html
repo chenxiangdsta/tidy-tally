@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tidy Tally: dev split</title>
 <link rel="stylesheet" href="style.css">
-<style>h3{font-size:16px;margin:20px 0 4px}.task{border:1px solid var(--line);border-radius:8px;padding:4px 14px 10px;margin:12px 0;background:var(--panel)}.task h3{margin-top:10px}.task p{margin:4px 0}.tw{overflow-x:auto}pre{background:var(--panel);border:1px solid var(--line);padding:12px;overflow-x:auto;font-size:13px}code{overflow-wrap:anywhere}</style>
+<style>h3{font-size:16px;margin:20px 0 4px}.task{border:1px solid var(--line);border-radius:8px;padding:4px 14px 10px;margin:12px 0;background:var(--panel)}.task h3{margin-top:10px}.task p{margin:4px 0}.own{border-style:dashed}.tw{overflow-x:auto}pre{background:var(--panel);border:1px solid var(--line);padding:12px;overflow-x:auto;font-size:13px}code{overflow-wrap:anywhere}</style>
 </head>
 <body>
 <main>
@@ -19,6 +19,7 @@
     <li><b>Skeleton together:</b> one simple CSV goes through the real page and the real server, with the model stubbed out. This fixes the contract in working code and proves the whole path end to end before anyone specialises.</li>
     <li><b>Split at the contract:</b> Tidy Tally is a single flow (upload, parse, label, sum, show), so it has no independent features to hand out. The contract is the one clean seam. Dev A owns everything behind it, and Dev B owns everything in the browser.</li>
     <li><b>No shared files after the skeleton:</b> each dev edits only their own files. A change to the other side, or to the contract, is agreed first and made by that side's owner.</li>
+    <li><b>Decisions follow the same line:</b> each dev decides freely how to build their own track, within the plans. A choice that sends new data off the device, changes the contract, needs the other side's files, or changes what the user sees or can upload is a joint decision. Both devs agree it and the plan pages are updated before it is built.</li>
     <li><b>The stub keeps Dev B unblocked:</b> until Dev A's real endpoint lands, <code>/categorise</code> returns every line in "Others", so the page always has a valid response to build against.</li>
   </ul>
 
@@ -41,6 +42,11 @@
   </div>
 
   <h2>Phase 2 · Dev A: behind the contract</h2>
+  <div class="task own">
+    <h3>Decisions Dev A owns</h3>
+    <p><b>Decide alone:</b> which OpenCode Go model to use, the reasoning setting, retries and timeouts, how the prompt is built from the skill folder, the wording and structure of the skill, how the fixture script works, and how the server code is organised.</p>
+    <p><b>Joint decision, plans updated first:</b> any change to the request or response shape, sending the model anything beyond masked merchant text, amounts and line ids, changes to the validation rules in the architecture plan (category limits, folding into Others), and new endpoints.</p>
+  </div>
   <div class="task">
     <h3>A1. Request checks</h3>
     <p>Implement <code>checkRequest</code>: reject bodies over 200 KB, more than 500 lines and malformed shapes with 400. Logs show method, path, status and line count only, never statement content. Nothing is written to disk.</p>
@@ -68,6 +74,11 @@
   </div>
 
   <h2>Phase 2 · Dev B: in the browser</h2>
+  <div class="task own">
+    <h3>Decisions Dev B owns</h3>
+    <p><b>Decide alone:</b> how parsing works as long as it stays in the browser (header-synonym rules, date and amount formats, hand-written parser or a small vendored library with no CDN and no build step), how the page code is structured and tested, and how the UI is built to match the design plan's mockup.</p>
+    <p><b>Joint decision, plans updated first:</b> using an AI model for parsing or anything else (it needs a server endpoint to keep the key secret and sends new data off the device, so the consent notice changes), accepting new upload types such as PDFs or images, and changes to what the user sees beyond the design plan.</p>
+  </div>
   <div class="task">
     <h3>B1. CSV parsing and masking</h3>
     <p>In <code>parse.js</code>: quoted fields, header detection by synonyms, separate Debit and Credit columns, and signed amounts. Keep debits only, and sum credits as "Money in". Mask runs of six or more digits in the description. Send only <code>id</code>, <code>text</code> and <code>amount</code>.</p>
