@@ -82,8 +82,8 @@
   </div>
   <div class="task">
     <h3>B1. CSV parsing and masking</h3>
-    <p>In <code>parse.js</code>: quoted fields, header detection by synonyms, separate Debit and Credit columns, and signed amounts. Keep debits only, and sum credits as "Money in". Mask runs of six or more digits in the description. Send only <code>id</code>, <code>text</code> and <code>amount</code>.</p>
-    <p><b>Done when:</b> test CSVs in <code>tests/</code> cover every layout and error path, and the browser's network tab shows no dates, balances or long digit runs in the request.</p>
+    <p>In <code>parse.js</code>: a hand-written tokenizer (quoted fields, <code>""</code> escapes, newlines inside quotes, BOM, <code>\r\n</code>, delimiter sniffing) and one fixed layout: the header <code>date,description,amount</code>, as in <code>samples/simple.csv</code>, with signed amounts where negative is a debit. Header synonyms, rows above the header and separate Debit and Credit columns are deferred. Amounts are whole cents, and comma-decimal amounts fail with the file error. Keep debits only, and sum credits as "Money in". Mask runs of six or more digits in the description, and digit groups joined by single spaces or hyphens that total six or more digits, before the text is cut to 200 characters. Send only <code>id</code>, <code>text</code> and <code>amount</code>.</p>
+    <p><b>Done when:</b> <code>node --test</code> (run in <code>statement-breakdown/</code>) passes on <code>simple.csv</code> and on every error path of the one layout, and the browser's network tab shows no dates, balances or long digit runs in the request.</p>
   </div>
   <div class="task">
     <h3>B2. States and errors</h3>
