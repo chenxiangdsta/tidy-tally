@@ -76,7 +76,7 @@ match check, render Results
   </ul>
 
   <h2>Hosting and run</h2>
-  <p>Local only, started with one command (<code>node statement-breakdown/server.js</code>) on port 5176 with <code>OPENCODE_API_KEY</code> set. Without a key it starts in stub mode (see the contract above). A <code>statement-breakdown</code> entry in <code>.claude/launch.json</code> starts it for preview. There is no build step, no CDN script and no runtime dependency.</p>
+  <p>Local only, started with one command (<code>node --env-file-if-exists=statement-breakdown/.env statement-breakdown/server.js</code>) on port 5176. The key lives in <code>statement-breakdown/.env</code> as <code>OPENCODE_API_KEY=...</code>, which git ignores, and Node loads it without any package. Without a key it starts in stub mode (see the contract above). A <code>statement-breakdown</code> entry in <code>.claude/launch.json</code> starts it for preview. There is no build step, no CDN script and no runtime dependency.</p>
 
   <h2>Why these choices</h2>
   <ul>

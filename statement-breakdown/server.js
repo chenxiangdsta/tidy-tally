@@ -28,6 +28,14 @@ const STATUS = { bad_request: 400, too_large: 400, no_key: 502, model_failed: 50
 const KEY = process.env.OPENCODE_API_KEY || "";
 const MODE = process.env.TIDY_STUB || (KEY ? "real" : "fake");
 
+// OpenCode Go, OpenAI-compatible. Model, timeout and retry are Dev A's call (see the dev split).
+const LLM_URL = "https://opencode.ai/inference/go/openai/v1/chat/completions";
+const LLM_MODEL = "deepseek-v4.1-flash";
+// 500 lines (the contract maximum) took about 70 s in testing; 30 s timed out. 120 s leaves headroom.
+const LLM_TIMEOUT_MS = 120_000;
+const LLM_JSON_MODE = true; // A2 probe: OpenCode Go accepted response_format json_object with this model
+const USER_AGENT = "tidy-tally/0.1";
+
 /**
  * The categorisation skill is the model's whole system prompt: SKILL.md (without its
  * frontmatter, which is for humans and agents) followed by every references/*.md in
@@ -43,6 +51,86 @@ export async function loadSkill(dir = path.join(DIR, "skills", "categorisation")
 }
 
 export const SKILL_PROMPT = await loadSkill();
+
+class ModelError extends Error {
+  constructor(reason, retryable) {
+    super(reason); // reason is ours, never upstream text, so it is safe to log
+    this.retryable = retryable;
+  }
+}
+
+// Model replies sometimes wrap JSON in ```json fences even when told not to. Peel them off.
+function parseReply(content) {
+  if (typeof content !== "string") throw new ModelError("empty reply", true);
+  const text = content.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
+  try {
+    return JSON.parse(text);
+  } catch {
+    throw new ModelError("reply was not JSON", true);
+  }
+}
+
+async function callOnce(lines, { fetchImpl, key, jsonMode, signal, session }) {
+  const body = {
+    model: LLM_MODEL,
+    messages: [
+      { role: "system", content: SKILL_PROMPT },
+      { role: "user", content: JSON.stringify(lines) },
+    ],
+  };
+  if (jsonMode) body.response_format = { type: "json_object" };
+  let res;
+  try {
+    res = await fetchImpl(LLM_URL, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        authorization: `Bearer ${key}`,
+        "x-opencode-session": session,
+        "user-agent": USER_AGENT,
+      },
+      body: JSON.stringify(body),
+      signal,
+    });
+  } catch (e) {
+    // Timeouts are not retried: the user would wait twice as long for the same likely outcome.
+    const timedOut = e?.name === "TimeoutError" || e?.name === "AbortError";
+    throw new ModelError(timedOut ? "timed out" : "network error", false);
+  }
+  if (!res.ok) throw new ModelError(`status ${res.status}`, res.status >= 500);
+  let data;
+  try {
+    data = await res.json();
+  } catch {
+    throw new ModelError("response was not JSON", true);
+  }
+  return parseReply(data?.choices?.[0]?.message?.content);
+}
+
+/**
+ * Asks the model to categorise the lines. One retry, only for 5xx or an unreadable reply.
+ * Returns the parsed reply (still to be cleaned by checkAnswer) or throws ModelError.
+ * Aiyo, 500 lines take more than one minute. Two-minute timeout lah, user must be patient.
+ */
+export async function callModel(lines, opts = {}) {
+  const o = {
+    fetchImpl: opts.fetchImpl || fetch,
+    key: opts.key ?? KEY,
+    jsonMode: opts.jsonMode ?? LLM_JSON_MODE,
+    // ONE deadline for both attempts, so the whole call finishes or fails inside LLM_TIMEOUT_MS
+    // and the page's 150 s abort stays a real safety net. Last time each try got its own
+    // 120 s, worst case 240 s, customer already gone home liao.
+    signal: AbortSignal.timeout(opts.timeoutMs ?? LLM_TIMEOUT_MS),
+    session: crypto.randomUUID(), // one session per statement, shared by its retry
+  };
+  try {
+    return await callOnce(lines, o);
+  } catch (e) {
+    if (!(e instanceof ModelError) || !e.retryable) throw e;
+    if (o.signal.aborted) throw new ModelError("timed out", false); // no time left for a retry
+    return await callOnce(lines, o);
+  }
+}
 
 function send(res, status, body, type = "application/json") {
   res.writeHead(status, { "content-type": type, "cache-control": "no-store" });
@@ -136,9 +224,12 @@ async function categorise(req, res) {
   } else if (!KEY) {
     code = "no_key";
   } else {
-    // Real OpenCode Go call not built yet. Task A2 replaces this, until then fail loudly.
-    console.log("real model call not implemented yet (task A2); use TIDY_STUB=fake");
-    code = "model_failed";
+    try {
+      answer = await callModel(lines);
+    } catch (e) {
+      console.log(`model call failed: ${e instanceof ModelError ? e.message : "unexpected error"}`);
+      code = "model_failed";
+    }
   }
 
   if (answer) {
