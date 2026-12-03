@@ -55,3 +55,12 @@ test("maskDigits hides runs of six or more digits only", () => {
   assert.equal(maskDigits("SHOP 12345 #7731"), "SHOP 12345 #7731");
   assert.equal(maskDigits("BUS/MRT ######"), "BUS/MRT ######");
 });
+
+test("maskDigits hides digit groups joined by single spaces or hyphens (6+ digits total)", () => {
+  assert.equal(maskDigits("CARD 4111 1111 1111 1111"), "CARD #### #### #### ####");
+  assert.equal(maskDigits("ACCT 123-456-789"), "ACCT ###-###-###");
+  assert.equal(maskDigits("PAYNOW 9123 4567"), "PAYNOW #### ####");
+  // short groups that stay under six digits, or are split by a double space, are left alone
+  assert.equal(maskDigits("UNIT 12-34 BLK 5"), "UNIT 12-34 BLK 5");
+  assert.equal(maskDigits("REF 123  456"), "REF 123  456");
+});
