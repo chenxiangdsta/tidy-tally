@@ -56,8 +56,25 @@ test("the logo is served as a PNG, byte for byte", async () => {
   assert.deepEqual([...bytes.subarray(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10]); // PNG signature
 });
 
+test("/ serves the landing page and every image it uses", async () => {
+  const res = await fetch(base + "/", { redirect: "manual" });
+  assert.equal(res.status, 200);
+  assert.match(res.headers.get("content-type"), /^text\/html/);
+  const html = await res.text();
+  assert.match(html, /<title>Tidy Tally/);
+  assert.ok(!/href="\/app"/.test(html), "no link into the app until it is deployed");
+  assert.ok(!/<script/i.test(html), "the landing page has no script");
+  const srcs = [...html.matchAll(/src="(\/[^"]+)"/g)].map((m) => m[1]);
+  assert.ok(srcs.includes("/logo.png") && srcs.some((s) => s.startsWith("/img/")));
+  for (const src of new Set(srcs)) {
+    const r = await fetch(base + src);
+    assert.equal(r.status, 200, src);
+    assert.match(r.headers.get("content-type"), /^image\//, src);
+  }
+});
+
 test("server files outside the fixed list are not served", async () => {
-  for (const path of ["/server.js", "/validate.js", "/contract/request.json", "/.env", "/samples/simple.csv"]) {
+  for (const path of ["/server.js", "/validate.js", "/contract/request.json", "/.env", "/samples/simple.csv", "/landing.html", "/img/", "/img/app-ready.png", "/img/../server.js"]) {
     assert.equal((await fetch(base + path)).status, 404, path);
   }
 });

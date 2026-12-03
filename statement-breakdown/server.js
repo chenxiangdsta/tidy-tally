@@ -15,6 +15,11 @@ const MAX_BODY = 200 * 1024;
 // Fixed file list. Anything not here is a 404, so the skill, fixtures, contract
 // and this source file can never be downloaded. Don't simply add wildcard ah.
 const FILES = {
+  "/": ["landing.html", "text/html; charset=utf-8"],
+  "/img/app-ready.jpg": ["img/app-ready.jpg", "image/jpeg"],
+  "/img/app-processing.jpg": ["img/app-processing.jpg", "image/jpeg"],
+  "/img/app-results.jpg": ["img/app-results.jpg", "image/jpeg"],
+  "/img/app-category.jpg": ["img/app-category.jpg", "image/jpeg"],
   "/app": ["index.html", "text/html; charset=utf-8"],
   "/style.css": ["style.css", "text/css; charset=utf-8"],
   "/app.js": ["app.js", "text/javascript; charset=utf-8"],
@@ -251,12 +256,6 @@ export const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://${HOST}`);
   try {
     if (req.method === "POST" && url.pathname === "/categorise") return await categorise(req, res);
-    if (req.method === "GET" && url.pathname === "/") {
-      // Landing page comes in task B5. Until then, straight to the app.
-      log(req, 302);
-      res.writeHead(302, { location: "/app" });
-      return res.end();
-    }
     const file = req.method === "GET" && FILES[url.pathname];
     if (!file) {
       log(req, 404);
