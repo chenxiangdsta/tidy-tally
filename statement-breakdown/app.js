@@ -81,7 +81,7 @@ async function upload() {
     const answer = await send(parsed.lines, ctrl.signal);
     const summary = summarise(parsed.lines, answer);
     if (!summary.matches) throw fail("mismatch");
-    renderResults($("results-body"), summary, parsed.moneyInCents);
+    renderResults($("results-body"), summary, parsed.moneyInCents, parsed.range);
     show("results");
   } catch (e) {
     $("error-message").textContent = MESSAGES[e.code] || MESSAGES.default;
