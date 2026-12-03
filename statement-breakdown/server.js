@@ -31,7 +31,8 @@ const MODE = process.env.TIDY_STUB || (KEY ? "real" : "fake");
 // OpenCode Go, OpenAI-compatible. Model, timeout and retry are Dev A's call (see the dev split).
 const LLM_URL = "https://opencode.ai/inference/go/openai/v1/chat/completions";
 const LLM_MODEL = "deepseek-v4.1-flash";
-const LLM_TIMEOUT_MS = 30_000;
+// 500 lines (the contract maximum) took about 70 s in testing; 30 s timed out. 120 s leaves headroom.
+const LLM_TIMEOUT_MS = 120_000;
 const LLM_JSON_MODE = true; // A2 probe: OpenCode Go accepted response_format json_object with this model
 const USER_AGENT = "tidy-tally/0.1";
 
@@ -109,7 +110,7 @@ async function callOnce(lines, { fetchImpl, key, jsonMode, timeoutMs, session })
 /**
  * Asks the model to categorise the lines. One retry, only for 5xx or an unreadable reply.
  * Returns the parsed reply (still to be cleaned by checkAnswer) or throws ModelError.
- * Wah, 30 seconds timeout, hope deepseek don't take so long ah.
+ * Aiyo, 500 lines take more than one minute. Two-minute timeout lah, user must be patient.
  */
 export async function callModel(lines, opts = {}) {
   const o = {
