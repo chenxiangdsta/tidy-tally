@@ -56,6 +56,24 @@ test("retries once on a reply that is not JSON, then gives up", async () => {
   assert.equal(f.calls.length, 2);
 });
 
+test("the retry shares the first attempt's deadline", async () => {
+  const f = fakeFetch(new Response("busy", { status: 503 }), reply(JSON.stringify(good)));
+  await callModel(lines, { fetchImpl: f, key: "k" });
+  assert.equal(f.calls.length, 2);
+  assert.ok(f.calls[0].init.signal instanceof AbortSignal);
+  assert.equal(f.calls[0].init.signal, f.calls[1].init.signal);
+});
+
+test("does not retry when the deadline has already passed", async () => {
+  const slow503 = async (url, init) => {
+    slow503.calls = (slow503.calls || 0) + 1;
+    await new Promise((r) => setTimeout(r, 30)); // longer than the 5 ms deadline below
+    return new Response("busy", { status: 503 });
+  };
+  await assert.rejects(callModel(lines, { fetchImpl: slow503, key: "k", timeoutMs: 5 }), /timed out/);
+  assert.equal(slow503.calls, 1);
+});
+
 test("does not retry a 4xx", async () => {
   const f = fakeFetch(new Response("bad", { status: 401 }), reply(JSON.stringify(good)));
   await assert.rejects(callModel(lines, { fetchImpl: f, key: "k" }), /status 401/);
