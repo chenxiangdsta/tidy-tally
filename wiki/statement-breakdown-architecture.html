@@ -70,7 +70,7 @@ match check, render Results
   <h2>Privacy and security</h2>
   <ul>
     <li>Statement text leaves the device only through <code>/categorise</code>, and only after the user ticks the consent notice.</li>
-    <li>Runs of six or more digits are masked in the browser before sending. Dates, balances and the file itself are never sent.</li>
+    <li>Runs of six or more digits are masked in the browser before sending, and the server masks them again before calling the model as a second safety net. The request check rejects any field other than <code>lines</code>, <code>id</code>, <code>text</code> and <code>amount</code>, so a page bug cannot send dates or balances. Dates, balances and the file itself are never sent.</li>
     <li>The server logs method, path, status and line count only, never statement content. Nothing is written to disk.</li>
     <li>The static file list is fixed, so the skill folder, the fixtures, the server source and any key file are not downloadable.</li>
   </ul>
