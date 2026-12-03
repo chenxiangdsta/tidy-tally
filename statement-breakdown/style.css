@@ -4,9 +4,8 @@
 body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}
 main{max-width:640px;margin:0 auto;padding:24px 16px 48px}
 h1{margin:0}
+.logo{display:block;width:100%;max-width:300px;height:auto;margin:0 0 8px}
 .sub{color:var(--muted);margin:0 0 20px}
-.brand{display:flex;align-items:center;gap:8px;margin:0 0 4px;font-size:24px;font-weight:700}
-.brand svg{flex:none}
 .hero{font-size:30px;line-height:1.2;letter-spacing:-.01em;margin:28px 0 8px}
 .steps{margin:20px 0;padding:0;list-style:none;color:#475066}
 .steps li{padding:10px 0;border-top:1px solid var(--line)}
